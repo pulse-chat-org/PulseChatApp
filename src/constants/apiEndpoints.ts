@@ -1,0 +1,8 @@
+export const API_ENDPOINTS = {
+  ADMIN_AUTH_REGISTER: '/api/admin/auth/register',
+  ADMIN_AUTH_LOGIN: '/api/admin/auth/login',
+  ADMIN_AUTH_REFRESH: '/api/admin/auth/refresh',
+  ADMIN_AUTH_LOGOUT: '/api/admin/auth/logout',
+  CONTACTS: '/api/contacts',
+  MESSAGES: '/api/messages',
+} as const;
