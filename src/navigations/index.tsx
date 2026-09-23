@@ -6,12 +6,12 @@ import DashboardScreen from '../screens/DashboardScreen';
 import ChatScreen from '../screens/ChatScreen';
 import { SCREENS } from './constants';
 import type { SessionUser } from '../types/form';
-import type { ContactResponse } from '../types/response';
+import type { ContactResponse, ConversationResponse } from '../types/response';
 
 export type RootStackParamList = {
   [SCREENS.AUTH_SCREEN]: undefined;
   [SCREENS.DASHBOARD_SCREEN]: undefined;
-  [SCREENS.CHAT_SCREEN]: { contact?: ContactResponse };
+  [SCREENS.CHAT_SCREEN]: { contact?: ContactResponse; conversation?: ConversationResponse };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();

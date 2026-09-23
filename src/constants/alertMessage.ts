@@ -15,6 +15,14 @@ export const ALERT_MESSAGES = {
     title: 'Error',
     message: 'Failed to load contacts. Please login again.',
   },
+  CONVERSATIONS_LOAD_ERROR: {
+    title: 'Error',
+    message: 'Failed to load conversations.',
+  },
+  CONVERSATION_OPEN_ERROR: {
+    title: 'Chat unavailable',
+    message: 'Could not open this conversation.',
+  },
   MESSAGE_SEND_ERROR: {
     title: 'Send failed',
     message: 'Could not send message.',

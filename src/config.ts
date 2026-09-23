@@ -1,8 +1,9 @@
 import type { AdminAuthPayload, AuthLoginRequest, AuthRegisterRequest } from './types/request';
 import type { AuthTokensResponse } from './types/response';
+import { Platform } from 'react-native';
 import { API_ENDPOINTS } from './constants/apiEndpoints';
 import { AUTH_SCHEME } from './constants/auth';
-import { DEFAULT_BACKEND_URL } from './constants/environment';
+import { LOCAL_BACKEND_URLS } from './constants/environment';
 import { CONTENT_TYPES, HTTP_HEADERS } from './constants/http';
 
 // Simple config fallback for backend URL.
@@ -13,7 +14,9 @@ declare const process: { env?: Record<string, string | undefined> } | undefined;
 export const BACKEND_URL: string =
   typeof process !== 'undefined' && process.env?.BACKEND_URL
     ? process.env.BACKEND_URL
-    : DEFAULT_BACKEND_URL;
+    : Platform.OS === 'android'
+      ? LOCAL_BACKEND_URLS.ANDROID_EMULATOR
+      : LOCAL_BACKEND_URLS.HOST;
 
 export async function createOrFetchUserOnBackend(
   idToken: string,

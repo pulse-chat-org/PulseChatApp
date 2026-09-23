@@ -11,9 +11,11 @@ type Message = {
 
 type Props = {
   messages: Message[];
+  onLoadMore?: () => void;
+  loadingMore?: boolean;
 };
 
-export default function ChatMessageList({messages}: Props) {
+export default function ChatMessageList({messages, onLoadMore, loadingMore}: Props) {
   const renderItem: ListRenderItem<Message> = ({item}) => <ChatMessageItem message={item} />;
 
   return (
@@ -24,6 +26,9 @@ export default function ChatMessageList({messages}: Props) {
         keyExtractor={(i) => i.id}
         inverted
         contentContainerStyle={styles.content}
+        onEndReached={onLoadMore}
+        onEndReachedThreshold={0.3}
+        ListFooterComponent={loadingMore ? <View style={styles.loadingMore} /> : undefined}
       />
     </View>
   );
@@ -36,5 +41,8 @@ const styles = StyleSheet.create({
   content: {
     paddingTop: 12,
     paddingBottom: 6,
+  },
+  loadingMore: {
+    height: 24,
   },
 });

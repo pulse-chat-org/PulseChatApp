@@ -79,3 +79,4 @@ yarn-error.log
 
 **/google-services.json
 graphify-out/**
+**/*.md

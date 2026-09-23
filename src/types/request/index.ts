@@ -25,5 +25,8 @@ export type AuthRefreshRequest = {
 };
 
 export type MessageCreateRequest = {
-  text: string;
+  clientMessageId: string;
+  content: string;
+  messageType?: 'TEXT' | 'IMAGE' | 'FILE' | 'SYSTEM';
+  replyToMessageId?: string;
 };

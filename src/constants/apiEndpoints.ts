@@ -5,4 +5,5 @@ export const API_ENDPOINTS = {
   ADMIN_AUTH_LOGOUT: '/api/admin/auth/logout',
   CONTACTS: '/api/contacts',
   MESSAGES: '/api/messages',
+  CONVERSATIONS: '/api/conversations',
 } as const;
