@@ -31,13 +31,13 @@ export default function WelcomeScreen() {
           />
           <View style={styles.actions}>
             <AppButton
-              title="Login"
-              onPress={() => navigation.navigate(SCREENS.LOGIN_SCREEN)}
-            />
-            <AppButton
               title="Register"
               variant="secondary"
               onPress={() => navigation.navigate(SCREENS.REGISTER_SCREEN)}
+            />
+            <AppButton
+              title="Login"
+              onPress={() => navigation.navigate(SCREENS.LOGIN_SCREEN)}
             />
           </View>
         </View>
@@ -56,6 +56,8 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
+    width: '100%',
+    height: '100%',
   },
   container: {
     flex: 1,
