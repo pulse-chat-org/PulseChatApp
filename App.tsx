@@ -13,6 +13,8 @@ import Navigation from './src/navigations';
 import type { SessionUser } from './src/types/form';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { colors } from './src/theme';
+import { registerCurrentDevice } from './src/services/firebaseMessaging';
+import FirebaseMessagingLifecycle from './src/components/FirebaseMessagingLifecycle';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,8 +34,9 @@ function App() {
     (async () => {
       try {
         const restored = await restoreSession();
-        if (restored && restored.idToken) {
+        if (restored?.idToken) {
           setUser({ loggedIn: true });
+          registerCurrentDevice();
         }
       } finally {
         setLoading(false);
@@ -56,6 +59,7 @@ function App() {
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" />
       <QueryClientProvider client={queryClient}>
+        <FirebaseMessagingLifecycle enabled={Boolean(user)} />
         <Navigation
           user={user}
           onAuthSuccess={() => setUser({ loggedIn: true })}

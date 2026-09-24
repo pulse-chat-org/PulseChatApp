@@ -4,6 +4,11 @@ import { BACKEND_URL } from './config';
 import { API_ENDPOINTS } from './constants/apiEndpoints';
 import { AUTH_SCHEME, AUTH_STORAGE } from './constants/auth';
 import { CONTENT_TYPES, HTTP_HEADERS } from './constants/http';
+import {
+  clearStoredDeviceId,
+  getStoredDeviceId,
+} from './services/deviceStorage';
+import { unregisterDevice } from './api/devices';
 
 type AuthTokens = {
   idToken?: string;
@@ -12,13 +17,17 @@ type AuthTokens = {
 
 export async function saveTokens(idToken?: string, refreshToken?: string) {
   const payload = JSON.stringify({ idToken, refreshToken });
-  await Keychain.setGenericPassword(AUTH_STORAGE.USERNAME, payload, { service: AUTH_STORAGE.SERVICE });
+  await Keychain.setGenericPassword(AUTH_STORAGE.USERNAME, payload, {
+    service: AUTH_STORAGE.SERVICE,
+  });
   if (idToken) storeIdToken(idToken);
 }
 
 export async function readTokens(): Promise<AuthTokens | null> {
   try {
-    const creds = await Keychain.getGenericPassword({ service: AUTH_STORAGE.SERVICE });
+    const creds = await Keychain.getGenericPassword({
+      service: AUTH_STORAGE.SERVICE,
+    });
     if (!creds) return null;
     return JSON.parse(creds.password || '{}') as AuthTokens;
   } catch {
@@ -45,11 +54,14 @@ export async function restoreSession(): Promise<AuthTokens | null> {
 
   if (tokens.refreshToken) {
     try {
-      const res = await fetch(`${BACKEND_URL}${API_ENDPOINTS.ADMIN_AUTH_REFRESH}`, {
-        method: 'POST',
-        headers: { [HTTP_HEADERS.CONTENT_TYPE]: CONTENT_TYPES.JSON },
-        body: JSON.stringify({ refreshToken: tokens.refreshToken }),
-      });
+      const res = await fetch(
+        `${BACKEND_URL}${API_ENDPOINTS.ADMIN_AUTH_REFRESH}`,
+        {
+          method: 'POST',
+          headers: { [HTTP_HEADERS.CONTENT_TYPE]: CONTENT_TYPES.JSON },
+          body: JSON.stringify({ refreshToken: tokens.refreshToken }),
+        },
+      );
       if (!res.ok) {
         await clearTokens();
         return null;
@@ -73,14 +85,42 @@ export async function restoreSession(): Promise<AuthTokens | null> {
   return null;
 }
 
+const clearDeviceId = async () => {
+  const deviceId = await getStoredDeviceId();
+
+  if (deviceId) {
+    try {
+      await unregisterDevice(deviceId);
+    } catch (error) {
+      console.warn('Unable to unregister device', error);
+    } finally {
+      await clearStoredDeviceId();
+    }
+  }
+};
+
+const clearAllLoginInfo = async () => {
+  await clearDeviceId();
+  await clearTokens();
+};
+
 export async function logout(): Promise<boolean> {
   const tokens = await readTokens();
-  const headers: Record<string, string> = { [HTTP_HEADERS.CONTENT_TYPE]: CONTENT_TYPES.JSON };
+  const headers: Record<string, string> = {
+    [HTTP_HEADERS.CONTENT_TYPE]: CONTENT_TYPES.JSON,
+  };
   try {
+    await clearDeviceId();
+
     let res: Response | null = null;
     if (tokens?.idToken) {
-      headers[HTTP_HEADERS.AUTHORIZATION] = `${AUTH_SCHEME.BEARER_PREFIX}${tokens.idToken}`;
-      res = await fetch(`${BACKEND_URL}${API_ENDPOINTS.ADMIN_AUTH_LOGOUT}`, { method: 'POST', headers });
+      headers[
+        HTTP_HEADERS.AUTHORIZATION
+      ] = `${AUTH_SCHEME.BEARER_PREFIX}${tokens.idToken}`;
+      res = await fetch(`${BACKEND_URL}${API_ENDPOINTS.ADMIN_AUTH_LOGOUT}`, {
+        method: 'POST',
+        headers,
+      });
     } else if (tokens?.refreshToken) {
       res = await fetch(`${BACKEND_URL}${API_ENDPOINTS.ADMIN_AUTH_LOGOUT}`, {
         method: 'POST',
@@ -95,7 +135,7 @@ export async function logout(): Promise<boolean> {
     await clearTokens();
     return res != null ? res.ok : false;
   } catch {
-    await clearTokens();
+    await clearAllLoginInfo();
     return false;
   }
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import WelcomeScreen from '../screens/WelcomeScreen';
 import LoginScreen from '../screens/LoginScreen';
@@ -15,10 +15,15 @@ export type RootStackParamList = {
   [SCREENS.LOGIN_SCREEN]: undefined;
   [SCREENS.REGISTER_SCREEN]: undefined;
   [SCREENS.DASHBOARD_SCREEN]: undefined;
-  [SCREENS.CHAT_SCREEN]: { contact?: ContactResponse; conversation?: ConversationResponse };
+  [SCREENS.CHAT_SCREEN]: {
+    contact?: ContactResponse;
+    conversation?: ConversationResponse;
+    conversationId?: string;
+  };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 type Props = {
   user: SessionUser | null;
@@ -28,7 +33,7 @@ type Props = {
 
 export default function Navigation({ user, onAuthSuccess, onLogout }: Props) {
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
       <Stack.Navigator initialRouteName={user ? SCREENS.DASHBOARD_SCREEN : SCREENS.WELCOME_SCREEN} screenOptions={{ headerShown: false }}>
         <Stack.Screen name={SCREENS.WELCOME_SCREEN} component={WelcomeScreen} />
         <Stack.Screen name={SCREENS.LOGIN_SCREEN}>

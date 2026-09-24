@@ -6,4 +6,5 @@ export const API_ENDPOINTS = {
   CONTACTS: '/api/contacts',
   MESSAGES: '/api/messages',
   CONVERSATIONS: '/api/conversations',
+  DEVICES: '/api/devices',
 } as const;

@@ -2408,6 +2408,11 @@
   dependencies:
     react-native-url-polyfill "4.0.0"
 
+"@react-native-firebase/messaging@^26.4.0":
+  version "26.4.0"
+  resolved "https://registry.yarnpkg.com/@react-native-firebase/messaging/-/messaging-26.4.0.tgz#b9e566014debe3b7a57783089f9b943f9a36a7bb"
+  integrity sha512-OmUyc/C6urbzBbOlUQP2sob71gn2irbbWQQtK8VPCh/rwdCTw1YMhVA+CR7NroKTHKnU+iOyGYVohbxFQlGVLA==
+
 "@react-native/asset-utils@0.87.1":
   version "0.87.1"
   resolved "https://registry.npmjs.org/@react-native/asset-utils/-/asset-utils-0.87.1.tgz"
@@ -6586,6 +6591,11 @@ react-native-keychain@^10.0.0:
   version "10.0.0"
   resolved "https://registry.npmjs.org/react-native-keychain/-/react-native-keychain-10.0.0.tgz"
   integrity sha512-YzPKSAnSzGEJ12IK6CctNLU79T1W15WDrElRQ+1/FsOazGX9ucFPTQwgYe8Dy8jiSEDJKM4wkVa3g4lD2Z+Pnw==
+
+react-native-permissions@^5.6.2:
+  version "5.6.2"
+  resolved "https://registry.yarnpkg.com/react-native-permissions/-/react-native-permissions-5.6.2.tgz#0e7d1d4c71dfc0eb594da263cb461bd315b93616"
+  integrity sha512-UHbmr5NgHamI/qj/ahsO9QubKmWktycTuJySOWO0Ua2UBYk8In8LlECEO7fLKlO1+MA/noRfvTgEMNb9EqU2TQ==
 
 react-native-safe-area-context@^5.10.0:
   version "5.10.0"

@@ -27,6 +27,7 @@ export default function ChatScreen({ onLogout, route }: Props) {
   const logoutMutation = useLogoutMutation();
   const contact = route.params?.contact;
   const initialConversation = route.params?.conversation;
+  const notificationConversationId = route.params?.conversationId;
   const conversationQuery = useQuery({
     queryKey: queryKeys.conversation(contact?.id ?? initialConversation?.id ?? 'unknown'),
     queryFn: () => getOrCreateDirectConversation(contact!.id),
@@ -34,7 +35,7 @@ export default function ChatScreen({ onLogout, route }: Props) {
     initialData: initialConversation,
   });
   const conversation = initialConversation ?? conversationQuery.data;
-  const conversationId = conversation?.id;
+  const conversationId = conversation?.id ?? notificationConversationId;
   const displayName = contact?.alias
     || `${contact?.firstName ?? conversation?.otherFirstName ?? ''} ${contact?.lastName ?? conversation?.otherLastName ?? ''}`.trim()
     || conversation?.otherUsername

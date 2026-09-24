@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { login, logoutCurrentUser, register } from '../../api/auth';
 import { saveTokens } from '../../security';
 import type { AuthTokensResponse } from '../../types/response';
+import { registerCurrentDevice } from '../../services/firebaseMessaging';
 
 async function persistTokens(tokens: AuthTokensResponse) {
   if (!tokens.idToken && !tokens.refreshToken) {
@@ -19,6 +20,7 @@ export function useLoginMutation() {
     onSuccess: async tokens => {
       queryClient.clear();
       await persistTokens(tokens);
+      registerCurrentDevice();
     },
   });
 }
@@ -31,6 +33,7 @@ export function useRegisterMutation() {
     onSuccess: async tokens => {
       queryClient.clear();
       await persistTokens(tokens);
+      registerCurrentDevice();
     },
   });
 }
