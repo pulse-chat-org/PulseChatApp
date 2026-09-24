@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect } from 'react';
-import { Alert, Pressable, StyleSheet, Text } from 'react-native';
+import { Alert } from 'react-native';
 import { InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { NavigationProp, RouteProp, useNavigation } from '@react-navigation/native';
 import ChatInput from '../components/ChatInput';
 import ChatMessageList from '../components/ChatMessageList';
+import AppButton from '../components/AppButton';
 import ScreenContainer from '../components/ScreenContainer';
 import { getOrCreateDirectConversation } from '../api/conversations';
 import { createMessage, getMessages, markConversationRead } from '../api/messages';
@@ -109,7 +110,7 @@ export default function ChatScreen({ onLogout, route }: Props) {
     try {
       await logoutMutation.mutateAsync();
       onLogout?.();
-      navigation.reset({ index: 0, routes: [{ name: SCREENS.AUTH_SCREEN }] });
+      navigation.reset({ index: 0, routes: [{ name: SCREENS.WELCOME_SCREEN }] });
     } catch {
       Alert.alert(ALERT_MESSAGES.LOGOUT_ERROR.title, ALERT_MESSAGES.LOGOUT_ERROR.message);
     }
@@ -120,14 +121,9 @@ export default function ChatScreen({ onLogout, route }: Props) {
   }, [conversationQuery.isError]);
 
   return (
-    <ScreenContainer title={displayName} isBlockedBack={false} headerRight={<Pressable style={styles.logoutButton} onPress={handleLogout}><Text style={styles.logoutText}>Logout</Text></Pressable>}>
+    <ScreenContainer title={displayName} isBlockedBack={false} headerRight={<AppButton title="Logout" variant="secondary" compact onPress={handleLogout} />}>
       <ChatMessageList messages={messages} onLoadMore={() => messagesQuery.hasNextPage && !messagesQuery.isFetchingNextPage && messagesQuery.fetchNextPage()} loadingMore={messagesQuery.isFetchingNextPage} />
       <ChatInput onSend={handleSend} />
     </ScreenContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  logoutButton: { backgroundColor: '#ef4444', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  logoutText: { color: '#fff', fontWeight: '600', fontSize: 14 },
-});

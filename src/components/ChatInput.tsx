@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Pressable, Text, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
-import { TextInput } from 'react-native-gesture-handler';
 import type { ChatFormValues } from '../types/form';
+import AppButton from './AppButton';
+import { colors } from '../theme';
 
 type Props = {
   onSend: (text: string) => void;
@@ -42,14 +43,14 @@ export default function ChatInput({ onSend }: Props) {
           )}
         />
         {errors.message && <Text style={styles.errorText}>{errors.message.message}</Text>}
-        <Pressable
-          style={[styles.sendButton, !isValid && styles.sendButtonDisabled]}
+        <AppButton
+          title="Send"
+          compact
+          style={styles.sendButton}
           onPress={() => handleSubmit(submit)()}
           accessibilityLabel="Send message"
           disabled={!isValid}
-        >
-          <Text style={styles.sendText}>Send</Text>
-        </Pressable>
+        />
       </View>
     </KeyboardAvoidingView>
   );
@@ -61,8 +62,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     padding: 10,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
-    backgroundColor: '#fff',
+    borderTopColor: colors.border,
+    backgroundColor: colors.surface,
   },
   input: {
     flex: 1,
@@ -70,27 +71,15 @@ const styles = StyleSheet.create({
     maxHeight: 120,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#f7f7f7',
+    backgroundColor: colors.inputBackground,
     borderRadius: 20,
     marginRight: 8,
   },
   sendButton: {
-    backgroundColor: '#007AFF',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
     borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  sendButtonDisabled: {
-    opacity: 0.5,
-  },
-  sendText: {
-    color: '#fff',
-    fontWeight: '600',
   },
   errorText: {
-    color: '#dc2626',
+    color: colors.error,
     marginRight: 8,
     alignSelf: 'flex-start',
   },

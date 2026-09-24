@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
 import type { ContactResponse } from '../types/response';
+import { colors } from '../theme';
 
 type Props = {
   contact: ContactResponse;
@@ -26,7 +28,12 @@ export default function ContactItem({ contact, onPress }: Props) {
         <Text style={styles.username}>@{contact.username}</Text>
       </View>
       <View style={styles.arrowContainer}>
-        <Text style={styles.arrow}>›</Text>
+        <ChevronRight
+          color={colors.textSubtle}
+          size={22}
+          strokeWidth={2}
+          accessibilityElementsHidden
+        />
       </View>
     </Pressable>
   );
@@ -39,20 +46,20 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#fff',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.surface,
   },
   avatar: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
   avatarText: {
-    color: '#fff',
+    color: colors.white,
     fontSize: 18,
     fontWeight: '700',
   },
@@ -62,19 +69,14 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111827',
+    color: colors.text,
     marginBottom: 2,
   },
   username: {
     fontSize: 14,
-    color: '#6b7280',
+    color: colors.textMuted,
   },
   arrowContainer: {
     marginLeft: 8,
-  },
-  arrow: {
-    fontSize: 24,
-    color: '#9ca3af',
-    fontWeight: '300',
   },
 });

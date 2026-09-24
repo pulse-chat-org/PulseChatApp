@@ -6,46 +6,52 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 
-const mockGetAuth = jest.fn(() => ({currentUser: null}));
-const mockOnAuthStateChanged = jest.fn((_auth, callback) => {
-  callback(null);
-  return jest.fn();
+jest.mock('lucide-react-native', () => {
+  const ReactModule = require('react');
+  const { View } = require('react-native');
+  const Icon = (props: object) => ReactModule.createElement(View, props);
+
+  return {
+    ChevronLeft: Icon,
+    ChevronRight: Icon,
+  };
 });
 
-jest.mock('@react-native-firebase/app', () => ({
-  __esModule: true,
-  default: {},
+jest.mock('react-native-safe-area-context', () => {
+  const ReactModule = require('react');
+  const { View } = require('react-native');
+  const Container = ({ children }: { children: React.ReactNode }) =>
+    ReactModule.createElement(View, null, children);
+
+  return {
+    SafeAreaProvider: Container,
+    SafeAreaView: Container,
+    SafeAreaInsetsContext: ReactModule.createContext(null),
+    SafeAreaFrameContext: ReactModule.createContext(null),
+    initialWindowMetrics: {
+      frame: { x: 0, y: 0, width: 390, height: 844 },
+      insets: { top: 0, right: 0, bottom: 0, left: 0 },
+    },
+    useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+  };
+});
+
+jest.mock('../src/security', () => ({
+  restoreSession: jest.fn().mockResolvedValue(null),
+  saveTokens: jest.fn(),
+  logout: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/auth', () => ({
-  __esModule: true,
-  getAuth: jest.fn(() => ({currentUser: null})),
-  onAuthStateChanged: jest.fn((_auth, callback) => {
-    callback(null);
-    return jest.fn();
-  }),
-  signInWithEmailAndPassword: jest.fn(),
-  createUserWithEmailAndPassword: jest.fn(),
-}));
+test('renders Welcome when there is no restored session', async () => {
+  let renderer: ReactTestRenderer.ReactTestRenderer;
 
-jest.mock('@react-native-firebase/firestore', () => ({
-  __esModule: true,
-  getFirestore: jest.fn(() => ({id: 'db'})),
-  collection: jest.fn(() => ({id: 'messages'})),
-  query: jest.fn(() => ({id: 'query'})),
-  orderBy: jest.fn(() => ({id: 'ordered'})),
-  onSnapshot: jest.fn((_query, _success) => {
-    return () => {};
-  }),
-  addDoc: jest.fn().mockResolvedValue(undefined),
-  serverTimestamp: jest.fn(() => 'server-time'),
-}));
-
-test('renders the auth screen when no user is signed in', async () => {
   await ReactTestRenderer.act(async () => {
-    ReactTestRenderer.create(<App />);
+    renderer = ReactTestRenderer.create(<App />);
   });
 
-  expect(require('@react-native-firebase/auth').getAuth).toHaveBeenCalledTimes(1);
-  expect(require('@react-native-firebase/auth').onAuthStateChanged).toHaveBeenCalledTimes(1);
+  const tree = JSON.stringify(renderer!.toJSON());
+
+  expect(tree).toContain('Pulse Chat logo');
+  expect(tree).toContain('Login');
+  expect(tree).toContain('Register');
 });

@@ -1,12 +1,4 @@
 export const ALERT_MESSAGES = {
-  REQUIRED_REGISTRATION_FIELDS: {
-    title: 'Required',
-    message: 'All fields are required.',
-  },
-  REQUIRED_LOGIN_FIELDS: {
-    title: 'Required',
-    message: 'Username and password are required.',
-  },
   AUTHENTICATION_ERROR: {
     title: 'Authentication error',
     message: 'Authentication failed.',

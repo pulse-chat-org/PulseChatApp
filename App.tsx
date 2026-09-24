@@ -12,6 +12,7 @@ import { restoreSession } from './src/security';
 import Navigation from './src/navigations';
 import type { SessionUser } from './src/types/form';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { colors } from './src/theme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,7 +46,7 @@ function App() {
       <SafeAreaProvider>
         <StatusBar barStyle="dark-content" />
         <SafeAreaView style={styles.loadingContainer} edges={['top', 'bottom']}>
-          <ActivityIndicator size="large" color="#2563eb" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </SafeAreaView>
       </SafeAreaProvider>
     );
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f3f4f6',
+    backgroundColor: colors.background,
   },
 });
 

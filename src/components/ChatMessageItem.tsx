@@ -1,5 +1,6 @@
 import React from 'react';
 import {View, Text, StyleSheet} from 'react-native';
+import { colors } from '../theme';
 
 type Message = {
   id: string;
@@ -42,20 +43,20 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   bubbleMe: {
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.primary,
     borderBottomRightRadius: 4,
   },
   bubbleOther: {
-    backgroundColor: '#eee',
+    backgroundColor: colors.border,
     borderBottomLeftRadius: 4,
   },
   text: {
     fontSize: 16,
   },
   textMe: {
-    color: '#fff',
+    color: colors.white,
   },
   textOther: {
-    color: '#000',
+    color: colors.text,
   },
 });

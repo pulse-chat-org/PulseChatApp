@@ -5,6 +5,7 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import ContactList from '../components/ContactList';
 import ConversationList from '../components/ConversationList';
 import ScreenContainer from '../components/ScreenContainer';
+import AppButton from '../components/AppButton';
 import { getContacts } from '../api/contacts';
 import { getConversations, getOrCreateDirectConversation } from '../api/conversations';
 import { queryKeys } from '../constants/queryKeys';
@@ -13,6 +14,7 @@ import { useLogoutMutation } from '../hooks/mutations/useAuthMutations';
 import { SCREENS } from '../navigations/constants';
 import { RootStackParamList } from '../navigations';
 import type { ContactResponse, ConversationResponse } from '../types/response';
+import { colors } from '../theme';
 
 export default function DashboardScreen({
   onLogout,
@@ -49,7 +51,7 @@ export default function DashboardScreen({
         ALERT_MESSAGES.CONTACTS_LOAD_ERROR.message,
       );
       console.error('Fetch contacts error:', contactsQuery.error);
-      navigation.reset({ index: 0, routes: [{ name: SCREENS.AUTH_SCREEN }] });
+      navigation.reset({ index: 0, routes: [{ name: SCREENS.WELCOME_SCREEN }] });
     }
   }, [contactsQuery.error, contactsQuery.isError, navigation]);
 
@@ -81,7 +83,7 @@ export default function DashboardScreen({
         ALERT_MESSAGES.LOGOUT_SUCCESS.message,
       );
       onLogout?.();
-      navigation.reset({ index: 0, routes: [{ name: SCREENS.AUTH_SCREEN }] });
+      navigation.reset({ index: 0, routes: [{ name: SCREENS.WELCOME_SCREEN }] });
     } catch {
       Alert.alert(
         ALERT_MESSAGES.LOGOUT_ERROR.title,
@@ -95,9 +97,7 @@ export default function DashboardScreen({
       title="Messages"
       isBlockedBack
       headerRight={
-        <Pressable style={styles.logoutButton} onPress={handleLogout}>
-          <Text style={styles.logoutText}>Logout</Text>
-        </Pressable>
+        <AppButton title="Logout" variant="secondary" compact onPress={handleLogout} />
       }
     >
       <View style={styles.tabs}>
@@ -126,24 +126,13 @@ export default function DashboardScreen({
 }
 
 const styles = StyleSheet.create({
-  logoutButton: {
-    backgroundColor: '#ef4444',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  logoutText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14,
-  },
   tabs: {
     flexDirection: 'row',
     padding: 4,
     marginHorizontal: 16,
     marginVertical: 8,
     borderRadius: 8,
-    backgroundColor: '#e5e7eb',
+    backgroundColor: colors.border,
   },
   tab: {
     flex: 1,
@@ -153,13 +142,13 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   activeTab: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   tabText: {
-    color: '#6b7280',
+    color: colors.textMuted,
     fontWeight: '600',
   },
   activeTabText: {
-    color: '#111827',
+    color: colors.primary,
   },
 });

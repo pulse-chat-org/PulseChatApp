@@ -2,6 +2,7 @@ import React from 'react';
 import { FlatList, View, StyleSheet, ListRenderItem, Text, ActivityIndicator, RefreshControl } from 'react-native';
 import ContactItem from './ContactItem';
 import type { ContactResponse } from '../types/response';
+import { colors } from '../theme';
 
 type Props = {
   contacts: ContactResponse[];
@@ -19,7 +20,7 @@ export default function ContactList({ contacts, loading, onContactPress, onRefre
   if (loading && !refreshing) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#2563eb" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -41,8 +42,8 @@ export default function ContactList({ contacts, loading, onContactPress, onRefre
           <RefreshControl
             refreshing={refreshing || false}
             onRefresh={onRefresh}
-            colors={['#2563eb']}
-            tintColor="#2563eb"
+            colors={[colors.primary]}
+            tintColor={colors.primary}
           />
         }
       />

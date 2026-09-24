@@ -1,5 +1,7 @@
 export const SCREENS = {
-    AUTH_SCREEN: 'Auth',
-    DASHBOARD_SCREEN: 'Dashboard',
-    CHAT_SCREEN: 'Chat',
-}
+  WELCOME_SCREEN: 'Welcome',
+  LOGIN_SCREEN: 'Login',
+  REGISTER_SCREEN: 'Register',
+  DASHBOARD_SCREEN: 'Dashboard',
+  CHAT_SCREEN: 'Chat',
+} as const;

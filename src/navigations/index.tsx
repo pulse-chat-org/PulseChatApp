@@ -1,7 +1,9 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import AuthScreen from '../screens/AuthScreen';
+import WelcomeScreen from '../screens/WelcomeScreen';
+import LoginScreen from '../screens/LoginScreen';
+import RegisterScreen from '../screens/RegisterScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import ChatScreen from '../screens/ChatScreen';
 import { SCREENS } from './constants';
@@ -9,7 +11,9 @@ import type { SessionUser } from '../types/form';
 import type { ContactResponse, ConversationResponse } from '../types/response';
 
 export type RootStackParamList = {
-  [SCREENS.AUTH_SCREEN]: undefined;
+  [SCREENS.WELCOME_SCREEN]: undefined;
+  [SCREENS.LOGIN_SCREEN]: undefined;
+  [SCREENS.REGISTER_SCREEN]: undefined;
   [SCREENS.DASHBOARD_SCREEN]: undefined;
   [SCREENS.CHAT_SCREEN]: { contact?: ContactResponse; conversation?: ConversationResponse };
 };
@@ -25,9 +29,13 @@ type Props = {
 export default function Navigation({ user, onAuthSuccess, onLogout }: Props) {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName={user ? SCREENS.DASHBOARD_SCREEN : SCREENS.AUTH_SCREEN} screenOptions={{ headerShown: false }}>
-        <Stack.Screen name={SCREENS.AUTH_SCREEN}>
-          {() => <AuthScreen onAuthSuccess={onAuthSuccess} />}
+      <Stack.Navigator initialRouteName={user ? SCREENS.DASHBOARD_SCREEN : SCREENS.WELCOME_SCREEN} screenOptions={{ headerShown: false }}>
+        <Stack.Screen name={SCREENS.WELCOME_SCREEN} component={WelcomeScreen} />
+        <Stack.Screen name={SCREENS.LOGIN_SCREEN}>
+          {() => <LoginScreen onAuthSuccess={onAuthSuccess} />}
+        </Stack.Screen>
+        <Stack.Screen name={SCREENS.REGISTER_SCREEN}>
+          {() => <RegisterScreen onAuthSuccess={onAuthSuccess} />}
         </Stack.Screen>
         <Stack.Screen name={SCREENS.DASHBOARD_SCREEN}>
           {() => <DashboardScreen onLogout={onLogout} />}

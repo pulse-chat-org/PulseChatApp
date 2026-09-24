@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import type { ConversationResponse } from '../types/response';
+import { colors } from '../theme';
 
 type Props = {
   conversations: ConversationResponse[];
@@ -12,7 +13,7 @@ type Props = {
 
 export default function ConversationList({ conversations, loading, refreshing, onRefresh, onPress }: Props) {
   if (loading && !refreshing) {
-    return <View style={styles.center}><ActivityIndicator size="large" color="#2563eb" /></View>;
+    return <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
   }
 
   return (
@@ -20,7 +21,7 @@ export default function ConversationList({ conversations, loading, refreshing, o
       data={conversations}
       keyExtractor={(item) => item.id}
       contentContainerStyle={conversations.length === 0 ? styles.emptyContent : styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#2563eb" />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
       ListEmptyComponent={<View style={styles.center}><Text style={styles.emptyTitle}>No conversations yet</Text><Text style={styles.emptyText}>Open Contacts to start a chat</Text></View>}
       renderItem={({ item }) => {
         const name = item.title || `${item.otherFirstName ?? ''} ${item.otherLastName ?? ''}`.trim() || item.otherUsername || 'Conversation';
@@ -42,12 +43,12 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 16 },
   emptyContent: { flexGrow: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#e5e7eb', backgroundColor: '#fff' },
+  row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.surface },
   body: { flex: 1 },
-  name: { fontSize: 16, fontWeight: '600', color: '#111827' },
-  preview: { marginTop: 4, fontSize: 14, color: '#6b7280' },
-  badge: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2563eb' },
-  badgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  emptyTitle: { fontSize: 18, fontWeight: '600', color: '#6b7280' },
-  emptyText: { marginTop: 8, fontSize: 14, color: '#9ca3af' },
+  name: { fontSize: 16, fontWeight: '600', color: colors.text },
+  preview: { marginTop: 4, fontSize: 14, color: colors.textMuted },
+  badge: { minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  badgeText: { color: colors.white, fontSize: 12, fontWeight: '700' },
+  emptyTitle: { fontSize: 18, fontWeight: '600', color: colors.textMuted },
+  emptyText: { marginTop: 8, fontSize: 14, color: colors.textSubtle },
 });
