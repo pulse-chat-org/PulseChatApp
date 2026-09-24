@@ -1,0 +1,17 @@
+export const API_ERRORS = {
+  USER_PROFILE_FETCH: 'Unable to fetch user profile',
+  USER_PROFILE_UPDATE: 'Unable to update user profile',
+  AUTH_TOKEN_MISSING: 'No authentication token found',
+  CONTACTS_FETCH: 'Failed to fetch contacts',
+  CONVERSATIONS_FETCH: 'Failed to fetch conversations',
+  CONVERSATION_OPEN: 'Failed to open conversation',
+  MESSAGES_FETCH: 'Failed to fetch messages',
+  MESSAGE_SEND: 'Failed to send message',
+  MESSAGE_UPDATE: 'Failed to update message',
+  MESSAGE_DELETE: 'Failed to delete message',
+  MESSAGE_DELIVERED: 'Failed to mark message as delivered',
+  CONVERSATION_READ: 'Failed to mark conversation as read',
+  DEVICE_REGISTER: 'Failed to register device',
+  DEVICE_UNREGISTER: 'Failed to unregister device',
+  AUTH_TOKENS_MISSING: 'Authentication response did not include tokens',
+} as const;

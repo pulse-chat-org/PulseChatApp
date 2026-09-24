@@ -4,7 +4,10 @@ import { Image, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppButton from '../components/AppButton';
 import { RootStackParamList } from '../navigations';
-import { SCREENS } from '../navigations/constants';
+import { SCREENS } from '../constants/navigation';
+import { ACCESSIBILITY_LABELS, UI_TEXT } from '../constants/uiText';
+import { fullScreenImageStyles } from '../constants/styles/fullScreenImageStyles';
+import { LogIn, UserPlus } from 'lucide-react-native';
 
 const welcomeBackground = require('../assets/bg-welcome.png');
 const appLogo = require('../assets/logo-name.png');
@@ -13,30 +16,35 @@ export default function WelcomeScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
   return (
-    <View style={styles.background}>
+    <View style={fullScreenImageStyles.background}>
       <Image
         source={welcomeBackground}
         resizeMode="cover"
-        style={styles.backgroundImage}
+        style={fullScreenImageStyles.image}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={fullScreenImageStyles.container}
+        edges={['top', 'bottom']}
+      >
         <View style={styles.content}>
           <Image
             source={appLogo}
             resizeMode="contain"
             style={styles.logo}
-            accessibilityLabel="Pulse Chat logo"
+            accessibilityLabel={ACCESSIBILITY_LABELS.APP_LOGO}
           />
           <View style={styles.actions}>
             <AppButton
-              title="Register"
+              title={UI_TEXT.REGISTER}
+              icon={UserPlus}
               variant="secondary"
               onPress={() => navigation.navigate(SCREENS.REGISTER_SCREEN)}
             />
             <AppButton
-              title="Login"
+              title={UI_TEXT.LOGIN}
+              icon={LogIn}
               onPress={() => navigation.navigate(SCREENS.LOGIN_SCREEN)}
             />
           </View>
@@ -47,21 +55,6 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-  },
-  backgroundImage: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-  },
-  container: {
-    flex: 1,
-  },
   content: {
     flex: 1,
     justifyContent: 'space-between',

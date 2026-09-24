@@ -1,48 +1,33 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, Pressable, Alert, View } from 'react-native';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import ContactList from '../components/ContactList';
 import ConversationList from '../components/ConversationList';
 import ScreenContainer from '../components/ScreenContainer';
 import AppButton from '../components/AppButton';
-import { getContacts } from '../api/contacts';
-import { getConversations, getOrCreateDirectConversation } from '../api/conversations';
-import { queryKeys } from '../constants/queryKeys';
 import { ALERT_MESSAGES } from '../constants/alertMessage';
-import { useLogoutMutation } from '../hooks/mutations/useAuthMutations';
-import { SCREENS } from '../navigations/constants';
+import { SCREENS } from '../constants/navigation';
 import { RootStackParamList } from '../navigations';
 import type { ContactResponse, ConversationResponse } from '../types/response';
 import { colors } from '../theme';
+import { DASHBOARD_VIEWS, UI_TEXT } from '../constants/uiText';
+import { MoreVertical } from 'lucide-react-native';
+import { ACCESSIBILITY_LABELS } from '../constants/uiText';
+import { useContactsQuery } from '../hooks/queries/useContactQueries';
+import { useConversationsQuery } from '../hooks/queries/useConversationQueries';
+import { useOpenConversationMutation } from '../hooks/mutations/useConversationMutations';
 
-export default function DashboardScreen({
-  onLogout,
-}: {
-  onLogout?: () => void;
-}) {
+export default function DashboardScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-  const queryClient = useQueryClient();
-  const logoutMutation = useLogoutMutation();
-  const [activeView, setActiveView] = useState<'chats' | 'contacts'>('chats');
-  const contactsQuery = useQuery({
-    queryKey: queryKeys.contacts,
-    queryFn: getContacts,
-  });
+  const [activeView, setActiveView] = useState<
+    (typeof DASHBOARD_VIEWS)[keyof typeof DASHBOARD_VIEWS]
+  >(DASHBOARD_VIEWS.CHATS);
+  const [contactsRefreshing, setContactsRefreshing] = useState(false);
+  const [conversationsRefreshing, setConversationsRefreshing] = useState(false);
+  const contactsQuery = useContactsQuery();
   const contacts = contactsQuery.data ?? [];
-  const conversationsQuery = useQuery({
-    queryKey: queryKeys.conversations,
-    queryFn: getConversations,
-  });
-  const openConversationMutation = useMutation({
-    mutationFn: (contactId: string) => getOrCreateDirectConversation(contactId),
-    onSuccess: conversation => {
-      queryClient.setQueryData<ConversationResponse[]>(queryKeys.conversations, current => {
-        const conversations = current ?? [];
-        return [conversation, ...conversations.filter(item => item.id !== conversation.id)];
-      });
-    },
-  });
+  const conversationsQuery = useConversationsQuery();
+  const openConversationMutation = useOpenConversationMutation();
 
   useEffect(() => {
     if (contactsQuery.isError) {
@@ -51,65 +36,110 @@ export default function DashboardScreen({
         ALERT_MESSAGES.CONTACTS_LOAD_ERROR.message,
       );
       console.error('Fetch contacts error:', contactsQuery.error);
-      navigation.reset({ index: 0, routes: [{ name: SCREENS.WELCOME_SCREEN }] });
     }
-  }, [contactsQuery.error, contactsQuery.isError, navigation]);
+  }, [contactsQuery.error, contactsQuery.isError]);
 
-  const onRefresh = useCallback(async () => {
-    await contactsQuery.refetch();
+  const onContactsRefresh = useCallback(async () => {
+    setContactsRefreshing(true);
+    try {
+      await contactsQuery.refetch();
+    } finally {
+      setContactsRefreshing(false);
+    }
   }, [contactsQuery]);
+
+  const onConversationsRefresh = useCallback(async () => {
+    setConversationsRefreshing(true);
+    try {
+      await conversationsQuery.refetch();
+    } finally {
+      setConversationsRefreshing(false);
+    }
+  }, [conversationsQuery]);
 
   const handleContactPress = useCallback(
     async (contact: ContactResponse) => {
       try {
-        const conversation = await openConversationMutation.mutateAsync(contact.id);
+        const conversation = await openConversationMutation.mutateAsync(
+          contact.id,
+        );
         navigation.navigate(SCREENS.CHAT_SCREEN, { contact, conversation });
       } catch {
-        Alert.alert(ALERT_MESSAGES.CONVERSATION_OPEN_ERROR.title, ALERT_MESSAGES.CONVERSATION_OPEN_ERROR.message);
+        Alert.alert(
+          ALERT_MESSAGES.CONVERSATION_OPEN_ERROR.title,
+          ALERT_MESSAGES.CONVERSATION_OPEN_ERROR.message,
+        );
       }
     },
     [navigation, openConversationMutation],
   );
 
-  const handleConversationPress = useCallback((conversation: ConversationResponse) => {
-    navigation.navigate(SCREENS.CHAT_SCREEN, { conversation });
-  }, [navigation]);
+  const handleConversationPress = useCallback(
+    (conversation: ConversationResponse) => {
+      navigation.navigate(SCREENS.CHAT_SCREEN, { conversation });
+    },
+    [navigation],
+  );
 
-  const handleLogout = useCallback(async () => {
-    try {
-      await logoutMutation.mutateAsync();
-      Alert.alert(
-        ALERT_MESSAGES.LOGOUT_SUCCESS.title,
-        ALERT_MESSAGES.LOGOUT_SUCCESS.message,
-      );
-      onLogout?.();
-      navigation.reset({ index: 0, routes: [{ name: SCREENS.WELCOME_SCREEN }] });
-    } catch {
-      Alert.alert(
-        ALERT_MESSAGES.LOGOUT_ERROR.title,
-        ALERT_MESSAGES.LOGOUT_ERROR.message,
-      );
-    }
-  }, [logoutMutation, navigation, onLogout]);
+  const handleOpenCurrentUserProfile = useCallback(() => {
+    navigation.navigate(SCREENS.CURRENT_USER_PROFILE_SCREEN);
+  }, [navigation]);
 
   return (
     <ScreenContainer
-      title="Messages"
+      title={UI_TEXT.MESSAGES}
       isBlockedBack
       headerRight={
-        <AppButton title="Logout" variant="secondary" compact onPress={handleLogout} />
+        <AppButton
+          title=""
+          icon={MoreVertical}
+          variant="ghost"
+          compact
+          accessibilityLabel={ACCESSIBILITY_LABELS.VIEW_CURRENT_USER_PROFILE}
+          onPress={handleOpenCurrentUserProfile}
+        />
       }
     >
       <View style={styles.tabs}>
-        <Pressable style={[styles.tab, activeView === 'chats' && styles.activeTab]} onPress={() => setActiveView('chats')}><Text style={[styles.tabText, activeView === 'chats' && styles.activeTabText]}>Chats</Text></Pressable>
-        <Pressable style={[styles.tab, activeView === 'contacts' && styles.activeTab]} onPress={() => setActiveView('contacts')}><Text style={[styles.tabText, activeView === 'contacts' && styles.activeTabText]}>Contacts</Text></Pressable>
+        <Pressable
+          style={[
+            styles.tab,
+            activeView === DASHBOARD_VIEWS.CHATS && styles.activeTab,
+          ]}
+          onPress={() => setActiveView(DASHBOARD_VIEWS.CHATS)}
+        >
+          <Text
+            style={[
+              styles.tabText,
+              activeView === DASHBOARD_VIEWS.CHATS && styles.activeTabText,
+            ]}
+          >
+            {UI_TEXT.CHATS}
+          </Text>
+        </Pressable>
+        <Pressable
+          style={[
+            styles.tab,
+            activeView === DASHBOARD_VIEWS.CONTACTS && styles.activeTab,
+          ]}
+          onPress={() => setActiveView(DASHBOARD_VIEWS.CONTACTS)}
+        >
+          <Text
+            style={[
+              styles.tabText,
+              activeView === DASHBOARD_VIEWS.CONTACTS && styles.activeTabText,
+            ]}
+          >
+            {UI_TEXT.CONTACTS}
+          </Text>
+        </Pressable>
       </View>
-      {activeView === 'chats' ? (
+      {activeView === DASHBOARD_VIEWS.CHATS ? (
         <ConversationList
           conversations={conversationsQuery.data ?? []}
           loading={conversationsQuery.isPending}
-          refreshing={conversationsQuery.isRefetching && !conversationsQuery.isPending}
-          onRefresh={() => conversationsQuery.refetch()}
+          refreshing={conversationsRefreshing}
+          onRefresh={onConversationsRefresh}
           onPress={handleConversationPress}
         />
       ) : (
@@ -117,8 +147,8 @@ export default function DashboardScreen({
           contacts={contacts}
           loading={contactsQuery.isPending}
           onContactPress={handleContactPress}
-          onRefresh={onRefresh}
-          refreshing={contactsQuery.isRefetching && !contactsQuery.isPending}
+          onRefresh={onContactsRefresh}
+          refreshing={contactsRefreshing}
         />
       )}
     </ScreenContainer>
@@ -128,6 +158,7 @@ export default function DashboardScreen({
 const styles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
+    gap: 4,
     padding: 4,
     marginHorizontal: 16,
     marginVertical: 8,

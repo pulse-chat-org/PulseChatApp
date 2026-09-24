@@ -13,3 +13,9 @@ export type ChatFormValues = {
 export type SessionUser = {
   loggedIn: boolean;
 };
+
+export type UserProfileFormValues = {
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+};

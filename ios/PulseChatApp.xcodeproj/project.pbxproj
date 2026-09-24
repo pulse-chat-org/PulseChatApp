@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -12,23 +12,78 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		E244A874306BD24700B12D2F /* PulseChatNotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E244A86D306BD24600B12D2F /* PulseChatNotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E2E84DED3064ECFA00F97BCE /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = E2E84DEC3064ECF900F97BCE /* GoogleService-Info.plist */; };
+		F3A0F930B5FE7A12828107ED /* Pods_PulseChatNotificationService.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B39EDD6BB829F01D99FD20CF /* Pods_PulseChatNotificationService.framework */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E244A872306BD24700B12D2F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E244A86C306BD24600B12D2F;
+			remoteInfo = PulseChatNotificationService;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E244A875306BD24700B12D2F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E244A874306BD24700B12D2F /* PulseChatNotificationService.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		13B07F961A680F5B00A75B9A /* PulseChatApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PulseChatApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = PulseChatApp/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = PulseChatApp/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = PulseChatApp/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1680E752983B3776AFB0069B /* Pods-PulseChatNotificationService.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PulseChatNotificationService.debug.xcconfig"; path = "Target Support Files/Pods-PulseChatNotificationService/Pods-PulseChatNotificationService.debug.xcconfig"; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-PulseChatApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PulseChatApp.debug.xcconfig"; path = "Target Support Files/Pods-PulseChatApp/Pods-PulseChatApp.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-PulseChatApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PulseChatApp.release.xcconfig"; path = "Target Support Files/Pods-PulseChatApp/Pods-PulseChatApp.release.xcconfig"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = PulseChatApp/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = PulseChatApp/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		956B19ACD5AAB01186BFF39B /* Pods-PulseChatNotificationService.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PulseChatNotificationService.release.xcconfig"; path = "Target Support Files/Pods-PulseChatNotificationService/Pods-PulseChatNotificationService.release.xcconfig"; sourceTree = "<group>"; };
+		B39EDD6BB829F01D99FD20CF /* Pods_PulseChatNotificationService.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PulseChatNotificationService.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		BFCB793A37340BDA0046D454 /* Pods_PulseChatApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PulseChatApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E21E012C306519120083A0D4 /* PulseChatApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = PulseChatApp.entitlements; path = PulseChatApp/PulseChatApp.entitlements; sourceTree = "<group>"; };
+		E244A86D306BD24600B12D2F /* PulseChatNotificationService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PulseChatNotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E2E84DEC3064ECF900F97BCE /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		E244A878306BD24700B12D2F /* Exceptions for "PulseChatNotificationService" folder in "PulseChatNotificationService" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = E244A86C306BD24600B12D2F /* PulseChatNotificationService */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		E244A86E306BD24700B12D2F /* PulseChatNotificationService */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				E244A878306BD24700B12D2F /* Exceptions for "PulseChatNotificationService" folder in "PulseChatNotificationService" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = PulseChatNotificationService;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		13B07F8C1A680F5B00A75B9A /* Frameworks */ = {
@@ -36,6 +91,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				007512996E5B4BF82AB6B0BA /* Pods_PulseChatApp.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E244A86A306BD24600B12D2F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F3A0F930B5FE7A12828107ED /* Pods_PulseChatNotificationService.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -61,6 +124,7 @@
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
 				BFCB793A37340BDA0046D454 /* Pods_PulseChatApp.framework */,
+				B39EDD6BB829F01D99FD20CF /* Pods_PulseChatNotificationService.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -77,6 +141,7 @@
 			children = (
 				13B07FAE1A68108700A75B9A /* PulseChatApp */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
+				E244A86E306BD24700B12D2F /* PulseChatNotificationService */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
@@ -90,6 +155,7 @@
 			isa = PBXGroup;
 			children = (
 				13B07F961A680F5B00A75B9A /* PulseChatApp.app */,
+				E244A86D306BD24600B12D2F /* PulseChatNotificationService.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -99,6 +165,8 @@
 			children = (
 				3B4392A12AC88292D35C810B /* Pods-PulseChatApp.debug.xcconfig */,
 				5709B34CF0A7D63546082F79 /* Pods-PulseChatApp.release.xcconfig */,
+				1680E752983B3776AFB0069B /* Pods-PulseChatNotificationService.debug.xcconfig */,
+				956B19ACD5AAB01186BFF39B /* Pods-PulseChatNotificationService.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -117,16 +185,40 @@
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */,
 				E235C05ADACE081382539298 /* [CP] Copy Pods Resources */,
+				E244A875306BD24700B12D2F /* Embed Foundation Extensions */,
 				DF840A84142531AEFC3CB458 /* [CP-User] [RNFB] Core Configuration */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				E244A873306BD24700B12D2F /* PBXTargetDependency */,
 			);
 			name = PulseChatApp;
 			productName = PulseChatApp;
 			productReference = 13B07F961A680F5B00A75B9A /* PulseChatApp.app */;
 			productType = "com.apple.product-type.application";
+		};
+		E244A86C306BD24600B12D2F /* PulseChatNotificationService */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E244A879306BD24700B12D2F /* Build configuration list for PBXNativeTarget "PulseChatNotificationService" */;
+			buildPhases = (
+				FEF8291E17B15EC2B6B7FBF2 /* [CP] Check Pods Manifest.lock */,
+				E244A869306BD24600B12D2F /* Sources */,
+				E244A86A306BD24600B12D2F /* Frameworks */,
+				E244A86B306BD24600B12D2F /* Resources */,
+				0565DF33227147BC589DFA15 /* [CP] Copy Pods Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E244A86E306BD24700B12D2F /* PulseChatNotificationService */,
+			);
+			name = PulseChatNotificationService;
+			productName = PulseChatNotificationService;
+			productReference = E244A86D306BD24600B12D2F /* PulseChatNotificationService.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -134,10 +226,14 @@
 		83CBB9F71A601CBA00E9B192 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				LastSwiftUpdateCheck = 1620;
 				LastUpgradeCheck = 1210;
 				TargetAttributes = {
 					13B07F861A680F5B00A75B9A = {
 						LastSwiftMigration = 1120;
+					};
+					E244A86C306BD24600B12D2F = {
+						CreatedOnToolsVersion = 16.2;
 					};
 				};
 			};
@@ -155,6 +251,7 @@
 			projectRoot = "";
 			targets = (
 				13B07F861A680F5B00A75B9A /* PulseChatApp */,
+				E244A86C306BD24600B12D2F /* PulseChatNotificationService */,
 			);
 		};
 /* End PBXProject section */
@@ -168,6 +265,13 @@
 				E2E84DED3064ECFA00F97BCE /* GoogleService-Info.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				1146BB187F5CA2BB634C9C84 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E244A86B306BD24600B12D2F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -205,6 +309,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PulseChatApp/Pods-PulseChatApp-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		0565DF33227147BC589DFA15 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PulseChatNotificationService/Pods-PulseChatNotificationService-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PulseChatNotificationService/Pods-PulseChatNotificationService-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PulseChatNotificationService/Pods-PulseChatNotificationService-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */ = {
@@ -259,6 +380,28 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PulseChatApp/Pods-PulseChatApp-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
+		FEF8291E17B15EC2B6B7FBF2 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-PulseChatNotificationService-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -270,7 +413,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E244A869306BD24600B12D2F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E244A873306BD24700B12D2F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E244A86C306BD24600B12D2F /* PulseChatNotificationService */;
+			targetProxy = E244A872306BD24700B12D2F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
@@ -523,6 +681,89 @@
 			};
 			name = Release;
 		};
+		E244A876306BD24700B12D2F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1680E752983B3776AFB0069B /* Pods-PulseChatNotificationService.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 857SA88PY4;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PulseChatNotificationService/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = PulseChatNotificationService;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.reactjs.native.example.PulseChatApp.PulseChatNotificationService;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E244A877306BD24700B12D2F /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 956B19ACD5AAB01186BFF39B /* Pods-PulseChatNotificationService.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 857SA88PY4;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PulseChatNotificationService/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = PulseChatNotificationService;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.reactjs.native.example.PulseChatApp.PulseChatNotificationService;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -540,6 +781,15 @@
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,
 				83CBBA211A601CBA00E9B192 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E244A879306BD24700B12D2F /* Build configuration list for PBXNativeTarget "PulseChatNotificationService" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E244A876306BD24700B12D2F /* Debug */,
+				E244A877306BD24700B12D2F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

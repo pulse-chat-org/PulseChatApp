@@ -7,7 +7,9 @@ export function login(request: AuthLoginRequest): Promise<AuthTokensResponse> {
   return loginOnBackend(request.username, request.password);
 }
 
-export function register(request: AuthRegisterRequest): Promise<AuthTokensResponse> {
+export function register(
+  request: AuthRegisterRequest,
+): Promise<AuthTokensResponse> {
   return registerOnBackend(
     request.email,
     request.password,

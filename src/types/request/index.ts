@@ -11,15 +11,6 @@ export type AuthRegisterRequest = {
   lastName: string;
 };
 
-export type AdminAuthPayload = {
-  email?: string;
-  password?: string;
-  username?: string;
-  firstName?: string;
-  lastName?: string;
-  fromClientIdToken?: string;
-};
-
 export type AuthRefreshRequest = {
   refreshToken: string;
 };
@@ -27,6 +18,7 @@ export type AuthRefreshRequest = {
 export type MessageCreateRequest = {
   clientMessageId: string;
   content: string;
-  messageType?: 'TEXT' | 'IMAGE' | 'FILE' | 'SYSTEM';
+  messageType?: (typeof MESSAGE_TYPES)[keyof typeof MESSAGE_TYPES];
   replyToMessageId?: string;
 };
+import type { MESSAGE_TYPES } from '../../constants/messages';

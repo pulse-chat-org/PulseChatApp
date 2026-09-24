@@ -4,9 +4,14 @@ import {
   requestNotifications,
   RESULTS,
 } from 'react-native-permissions';
+import {
+  ANDROID_NOTIFICATION_PERMISSION_API_LEVEL,
+  IOS_NOTIFICATION_OPTIONS,
+  PLATFORMS,
+} from '../constants/platform';
 
 async function requestAndroidPermission(): Promise<boolean> {
-  if (Number(Platform.Version) < 33) {
+  if (Number(Platform.Version) < ANDROID_NOTIFICATION_PERMISSION_API_LEVEL) {
     return true;
   }
 
@@ -34,13 +39,13 @@ async function requestIOSPermission(): Promise<boolean> {
     return false;
   }
 
-  const requested = await requestNotifications(['alert', 'badge', 'sound']);
+  const requested = await requestNotifications([...IOS_NOTIFICATION_OPTIONS]);
 
   return requested.status === RESULTS.GRANTED;
 }
 
 export function requestNotificationPermission(): Promise<boolean> {
-  if (Platform.OS === 'ios') {
+  if (Platform.OS === PLATFORMS.IOS) {
     return requestIOSPermission();
   }
 

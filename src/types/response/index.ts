@@ -8,19 +8,47 @@ export type AuthRefreshResponse = {
   refreshToken: string;
 };
 
+export type UserProfileResponse = {
+  id: string;
+  username: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  phoneNumber: string | null;
+  avatarUrl: string | null;
+  createdAt: string;
+};
+
+export type PublicUserProfileResponse = {
+  id: string;
+  username: string;
+  firstName: string | null;
+  lastName: string | null;
+  avatarUrl: string | null;
+};
+
 export type MessageResponse = {
   id: string;
   conversationId: string;
   senderId: string;
   replyToMessageId: string | null;
   clientMessageId: string;
-  messageType: 'TEXT' | 'IMAGE' | 'FILE' | 'SYSTEM';
+  messageType: (typeof MESSAGE_TYPES)[keyof typeof MESSAGE_TYPES];
   content: string | null;
-  status: 'ACTIVE' | 'EDITED' | 'DELETED';
+  status: (typeof MESSAGE_STATUS)[keyof typeof MESSAGE_STATUS];
+  version: number;
+  transfer: MessageTransferSummary | null;
   createdAt: string;
   editedAt: string | null;
   deletedAt: string | null;
   sentByCurrentUser: boolean;
+};
+
+export type MessageTransferSummary = {
+  status: (typeof MESSAGE_TRANSFER_STATUS)[keyof typeof MESSAGE_TRANSFER_STATUS];
+  recipientCount: number;
+  deliveredCount: number;
+  readCount: number;
 };
 
 export type MessagePageResponse = {
@@ -31,12 +59,13 @@ export type MessagePageResponse = {
 
 export type ConversationResponse = {
   id: string;
-  type: 'DIRECT' | 'GROUP';
+  type: (typeof CONVERSATION_TYPES)[keyof typeof CONVERSATION_TYPES];
   title: string | null;
   otherUserId: string | null;
   otherUsername: string | null;
   otherFirstName: string | null;
   otherLastName: string | null;
+  otherAvatarUrl: string | null;
   lastMessage: MessageResponse | null;
   unreadCount: number;
   lastMessageAt: string | null;
@@ -51,7 +80,14 @@ export type ContactResponse = {
   email: string;
   firstName: string;
   lastName: string;
+  avatarUrl: string | null;
   alias: string | null;
   createdAt: string;
   updatedAt: string;
 };
+import type {
+  CONVERSATION_TYPES,
+  MESSAGE_TRANSFER_STATUS,
+  MESSAGE_STATUS,
+  MESSAGE_TYPES,
+} from '../../constants/messages';

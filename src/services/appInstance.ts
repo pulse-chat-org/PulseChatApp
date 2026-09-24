@@ -1,9 +1,8 @@
 import * as Keychain from 'react-native-keychain';
-
-const APP_INSTANCE_SERVICE = 'pulse-chat-app-instance';
+import { APP_INSTANCE_STORAGE, UUID_TEMPLATE } from '../constants/storage';
 
 function generateUuid(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, value => {
+  return UUID_TEMPLATE.replace(/[xy]/g, value => {
     const random = Math.floor(Math.random() * 16);
     const result = value === 'x' ? random : 8 + (random % 4);
 
@@ -13,7 +12,7 @@ function generateUuid(): string {
 
 export async function getAppInstanceId(): Promise<string> {
   const stored = await Keychain.getGenericPassword({
-    service: APP_INSTANCE_SERVICE,
+    service: APP_INSTANCE_STORAGE.SERVICE,
   });
 
   if (stored) {
@@ -22,9 +21,13 @@ export async function getAppInstanceId(): Promise<string> {
 
   const appInstanceId = generateUuid();
 
-  await Keychain.setGenericPassword('app-instance', appInstanceId, {
-    service: APP_INSTANCE_SERVICE,
-  });
+  await Keychain.setGenericPassword(
+    APP_INSTANCE_STORAGE.USERNAME,
+    appInstanceId,
+    {
+      service: APP_INSTANCE_STORAGE.SERVICE,
+    },
+  );
 
   return appInstanceId;
 }

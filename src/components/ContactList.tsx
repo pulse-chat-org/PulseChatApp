@@ -1,10 +1,20 @@
-import React from 'react';
-import { FlatList, View, StyleSheet, ListRenderItem, Text, ActivityIndicator, RefreshControl } from 'react-native';
+import React, { useCallback } from 'react';
+import {
+  FlatList,
+  View,
+  StyleSheet,
+  ListRenderItem,
+  Text,
+  ActivityIndicator,
+  RefreshControl,
+} from 'react-native';
 import ContactItem from './ContactItem';
 import type { ContactResponse } from '../types/response';
 import { colors } from '../theme';
+import { listStyles } from '../constants/styles/listStyles';
+import { UI_TEXT } from '../constants/uiText';
 
-type Props = {
+type ContactListProps = {
   contacts: ContactResponse[];
   loading?: boolean;
   onContactPress?: (contact: ContactResponse) => void;
@@ -12,14 +22,21 @@ type Props = {
   refreshing?: boolean;
 };
 
-export default function ContactList({ contacts, loading, onContactPress, onRefresh, refreshing }: Props) {
-  const renderItem: ListRenderItem<ContactResponse> = ({ item }) => (
-    <ContactItem contact={item} onPress={() => onContactPress?.(item)} />
+export default function ContactList({
+  contacts,
+  loading,
+  onContactPress,
+  onRefresh,
+  refreshing,
+}: ContactListProps) {
+  const renderItem = useCallback<ListRenderItem<ContactResponse>>(
+    ({ item }) => <ContactItem contact={item} onPress={onContactPress} />,
+    [onContactPress],
   );
 
   if (loading && !refreshing) {
     return (
-      <View style={styles.centerContainer}>
+      <View style={listStyles.centeredState}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
@@ -30,12 +47,14 @@ export default function ContactList({ contacts, loading, onContactPress, onRefre
       <FlatList
         data={contacts}
         renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.content}
+        keyExtractor={item => item.id}
+        contentContainerStyle={[listStyles.content, listStyles.grow]}
         ListEmptyComponent={
-          <View style={styles.centerContainer}>
-            <Text style={styles.emptyText}>No contacts yet</Text>
-            <Text style={styles.emptySubtext}>Add contacts to start chatting</Text>
+          <View style={listStyles.centeredState}>
+            <Text style={styles.emptyText}>{UI_TEXT.NO_CONTACTS_YET}</Text>
+            <Text style={styles.emptySubtext}>
+              {UI_TEXT.ADD_CONTACTS_TO_START_CHATTING}
+            </Text>
           </View>
         }
         refreshControl={
@@ -55,24 +74,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
-    flexGrow: 1,
-    paddingBottom: 16,
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
   emptyText: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#6b7280',
+    color: colors.textMuted,
     marginBottom: 8,
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#9ca3af',
+    color: colors.textSubtle,
   },
 });

@@ -39,3 +39,7 @@ target 'PulseChatApp' do
     )
   end
 end
+
+target 'PulseChatNotificationService' do
+  pod 'Firebase/Messaging'
+end

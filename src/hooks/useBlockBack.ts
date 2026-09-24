@@ -1,8 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { BackHandler } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-
-const BACK_ACTIONS = new Set(['GO_BACK', 'POP', 'POP_TO_TOP']);
+import { BACK_ACTIONS, BACK_HANDLER_EVENT } from '../constants/events';
 
 export default function useBlockBack(isBlocked: boolean) {
   const navigation = useNavigation();
@@ -26,7 +25,7 @@ export default function useBlockBack(isBlocked: boolean) {
       }
 
       const subscription = BackHandler.addEventListener(
-        'hardwareBackPress',
+        BACK_HANDLER_EVENT,
         () => true,
       );
 

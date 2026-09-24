@@ -1,33 +1,32 @@
-import React from 'react';
+import React, { memo, useCallback } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import type { ContactResponse } from '../types/response';
 import { colors } from '../theme';
+import Avatar from './Avatar';
 
-type Props = {
+type ContactItemProps = {
   contact: ContactResponse;
-  onPress?: () => void;
+  onPress?: (contact: ContactResponse) => void;
 };
 
-export default function ContactItem({ contact, onPress }: Props) {
-  const displayName = contact.alias || `${contact.firstName} ${contact.lastName}`.trim() || contact.username;
-  const initials = displayName
-    .split(' ')
-    .map((name) => name[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
+function ContactItem({ contact, onPress }: ContactItemProps) {
+  const displayName =
+    contact.alias ||
+    `${contact.firstName} ${contact.lastName}`.trim() ||
+    contact.username;
+  const handlePress = useCallback(() => {
+    onPress?.(contact);
+  }, [contact, onPress]);
 
   return (
-    <Pressable style={styles.container} onPress={onPress}>
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{initials}</Text>
-      </View>
+    <Pressable style={styles.container} onPress={handlePress}>
+      <Avatar url={contact.avatarUrl} fullName={displayName} />
       <View style={styles.info}>
         <Text style={styles.name}>{displayName}</Text>
         <Text style={styles.username}>@{contact.username}</Text>
       </View>
-      <View style={styles.arrowContainer}>
+      <View>
         <ChevronRight
           color={colors.textSubtle}
           size={22}
@@ -39,29 +38,18 @@ export default function ContactItem({ contact, onPress }: Props) {
   );
 }
 
+export default memo(ContactItem);
+
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     backgroundColor: colors.surface,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  avatarText: {
-    color: colors.white,
-    fontSize: 18,
-    fontWeight: '700',
   },
   info: {
     flex: 1,
@@ -75,8 +63,5 @@ const styles = StyleSheet.create({
   username: {
     fontSize: 14,
     color: colors.textMuted,
-  },
-  arrowContainer: {
-    marginLeft: 8,
   },
 });

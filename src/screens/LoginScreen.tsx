@@ -3,46 +3,42 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
   Text,
+  ActivityIndicator,
 } from 'react-native';
-import AuthForm from '../components/AuthForm';
+import LoginForm from '../components/LoginForm';
 import ScreenContainer from '../components/ScreenContainer';
-import { colors } from '../theme';
+import { UI_TEXT } from '../constants/uiText';
+import { PLATFORMS } from '../constants/platform';
+import { authScreenStyles as styles } from '../constants/styles/authScreenStyles';
+import { useLastUsername } from '../hooks/useLastUsername';
 
-export default function LoginScreen({ onAuthSuccess }: { onAuthSuccess?: () => void }) {
+export default function LoginScreen({
+  onAuthSuccess,
+}: {
+  onAuthSuccess?: () => void;
+}) {
+  const { lastUsername, loading } = useLastUsername();
+
+  if (loading) return <ActivityIndicator />;
+
   return (
     <ScreenContainer title="" isBlockedBack={false}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === PLATFORMS.IOS ? 'padding' : undefined}
         style={styles.container}
       >
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          <Text style={styles.heading}>Login</Text>
-          <AuthForm mode="login" onAuthSuccess={onAuthSuccess} />
+          <Text style={styles.heading}>{UI_TEXT.LOGIN}</Text>
+          <LoginForm
+            onAuthSuccess={onAuthSuccess}
+            lastUsername={lastUsername}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 32,
-  },
-  heading: {
-    marginBottom: 24,
-    color: colors.text,
-    fontSize: 30,
-    fontWeight: '800',
-  },
-});

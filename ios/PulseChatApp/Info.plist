@@ -35,6 +35,10 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PulseChat uses your photo library to update your profile avatar.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>PulseChat connects to the local development server.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIBackgroundModes</key>

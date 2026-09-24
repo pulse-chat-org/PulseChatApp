@@ -1,5 +1,8 @@
 import { authFetch, storeIdToken } from '../config';
 import { readTokens } from '../security';
+import { notifySessionExpired } from '../services/sessionExpiry';
+import { API_ERRORS } from '../constants/apiErrors';
+import { HTTP_STATUS } from '../constants/http';
 
 export async function authenticatedFetch(
   input: RequestInfo,
@@ -7,11 +10,17 @@ export async function authenticatedFetch(
 ): Promise<Response> {
   const tokens = await readTokens();
   if (!tokens?.idToken) {
-    throw new Error('No authentication token found');
+    throw new Error(API_ERRORS.AUTH_TOKEN_MISSING);
   }
 
   storeIdToken(tokens.idToken);
-  return authFetch(input, init);
+  const response = await authFetch(input, init);
+
+  if (response.status === HTTP_STATUS.UNAUTHORIZED) {
+    notifySessionExpired();
+  }
+
+  return response;
 }
 
 export async function parseJsonResponse<T>(

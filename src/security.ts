@@ -3,7 +3,7 @@ import { storeIdToken } from './config';
 import { BACKEND_URL } from './config';
 import { API_ENDPOINTS } from './constants/apiEndpoints';
 import { AUTH_SCHEME, AUTH_STORAGE } from './constants/auth';
-import { CONTENT_TYPES, HTTP_HEADERS } from './constants/http';
+import { CONTENT_TYPES, HTTP_HEADERS, HTTP_METHODS } from './constants/http';
 import {
   clearStoredDeviceId,
   getStoredDeviceId,
@@ -15,11 +15,34 @@ type AuthTokens = {
   refreshToken?: string;
 };
 
+const EXPIRED_SESSION_SERVICE = `${AUTH_STORAGE.SERVICE}-${AUTH_STORAGE.EXPIRED_SERVICE_SUFFIX}`;
+
+async function clearExpiredSessionMarker(): Promise<void> {
+  await Keychain.resetGenericPassword({ service: EXPIRED_SESSION_SERVICE });
+}
+
+async function markSessionExpired(): Promise<void> {
+  await Keychain.setGenericPassword(
+    AUTH_STORAGE.EXPIRED_USERNAME,
+    AUTH_STORAGE.EXPIRED_VALUE,
+    {
+      service: EXPIRED_SESSION_SERVICE,
+    },
+  );
+}
+
+export async function hasExpiredSessionMarker(): Promise<boolean> {
+  return Boolean(
+    await Keychain.getGenericPassword({ service: EXPIRED_SESSION_SERVICE }),
+  );
+}
+
 export async function saveTokens(idToken?: string, refreshToken?: string) {
   const payload = JSON.stringify({ idToken, refreshToken });
   await Keychain.setGenericPassword(AUTH_STORAGE.USERNAME, payload, {
     service: AUTH_STORAGE.SERVICE,
   });
+  await clearExpiredSessionMarker();
   if (idToken) storeIdToken(idToken);
 }
 
@@ -43,6 +66,14 @@ export async function clearTokens() {
   }
 }
 
+export async function clearExpiredSession(): Promise<void> {
+  await Promise.allSettled([
+    clearStoredDeviceId(),
+    clearTokens(),
+    markSessionExpired(),
+  ]);
+}
+
 export async function restoreSession(): Promise<AuthTokens | null> {
   const tokens = await readTokens();
   if (!tokens) return null;
@@ -57,7 +88,7 @@ export async function restoreSession(): Promise<AuthTokens | null> {
       const res = await fetch(
         `${BACKEND_URL}${API_ENDPOINTS.ADMIN_AUTH_REFRESH}`,
         {
-          method: 'POST',
+          method: HTTP_METHODS.POST,
           headers: { [HTTP_HEADERS.CONTENT_TYPE]: CONTENT_TYPES.JSON },
           body: JSON.stringify({ refreshToken: tokens.refreshToken }),
         },
@@ -110,6 +141,7 @@ export async function logout(): Promise<boolean> {
     [HTTP_HEADERS.CONTENT_TYPE]: CONTENT_TYPES.JSON,
   };
   try {
+    await clearExpiredSessionMarker();
     await clearDeviceId();
 
     let res: Response | null = null;
@@ -118,12 +150,12 @@ export async function logout(): Promise<boolean> {
         HTTP_HEADERS.AUTHORIZATION
       ] = `${AUTH_SCHEME.BEARER_PREFIX}${tokens.idToken}`;
       res = await fetch(`${BACKEND_URL}${API_ENDPOINTS.ADMIN_AUTH_LOGOUT}`, {
-        method: 'POST',
+        method: HTTP_METHODS.POST,
         headers,
       });
     } else if (tokens?.refreshToken) {
       res = await fetch(`${BACKEND_URL}${API_ENDPOINTS.ADMIN_AUTH_LOGOUT}`, {
-        method: 'POST',
+        method: HTTP_METHODS.POST,
         headers,
         body: JSON.stringify({ refreshToken: tokens.refreshToken }),
       });

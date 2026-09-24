@@ -6,14 +6,17 @@ import {
   StyleSheet,
   Text,
   TextStyle,
+  View,
   ViewStyle,
 } from 'react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import { colors } from '../theme';
 
-type Props = {
+type AppButtonProps = {
   title: string;
+  icon?: LucideIcon;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   disabled?: boolean;
   loading?: boolean;
   compact?: boolean;
@@ -24,6 +27,7 @@ type Props = {
 
 export default function AppButton({
   title,
+  icon: Icon,
   onPress,
   variant = 'primary',
   disabled = false,
@@ -32,9 +36,16 @@ export default function AppButton({
   accessibilityLabel,
   style,
   textStyle,
-}: Props) {
+}: AppButtonProps) {
   const isDisabled = disabled || loading;
   const isPrimary = variant === 'primary';
+  const isGhost = variant === 'ghost';
+  const isDanger = variant === 'danger';
+  const foregroundColor = isPrimary
+    ? colors.white
+    : isDanger
+    ? colors.error
+    : colors.borderStrong;
 
   return (
     <Pressable
@@ -45,24 +56,52 @@ export default function AppButton({
       style={({ pressed }) => [
         styles.base,
         compact ? styles.compact : styles.regular,
-        isPrimary ? styles.primary : styles.secondary,
-        pressed && !isDisabled && (isPrimary ? styles.primaryPressed : styles.secondaryPressed),
+        isPrimary
+          ? styles.primary
+          : isGhost
+          ? styles.ghost
+          : isDanger
+          ? styles.danger
+          : styles.secondary,
+        pressed &&
+          !isDisabled &&
+          (isPrimary
+            ? styles.primaryPressed
+            : isGhost || isDanger
+            ? styles.ghostPressed
+            : styles.secondaryPressed),
         isDisabled && styles.disabled,
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary ? colors.white : colors.borderStrong} />
+        <ActivityIndicator color={foregroundColor} />
       ) : (
-        <Text
-          style={[
-            styles.text,
-            isPrimary ? styles.primaryText : styles.secondaryText,
-            textStyle,
-          ]}
-        >
-          {title}
-        </Text>
+        <View style={styles.content}>
+          {Icon && (
+            <Icon
+              color={foregroundColor}
+              size={compact ? 18 : 20}
+              strokeWidth={2.25}
+              accessibilityElementsHidden
+            />
+          )}
+          {Boolean(title) && (
+            <Text
+              style={[
+                styles.text,
+                isPrimary
+                  ? styles.primaryText
+                  : isDanger
+                  ? styles.dangerText
+                  : styles.secondaryText,
+                textStyle,
+              ]}
+            >
+              {title}
+            </Text>
+          )}
+        </View>
       )}
     </Pressable>
   );
@@ -106,7 +145,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   secondaryPressed: {
-    backgroundColor: colors.border,
+    backgroundColor: colors.neutralPressed,
+  },
+  ghost: {
+    borderColor: 'transparent',
+    backgroundColor: 'transparent',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  ghostPressed: {
+    backgroundColor: colors.neutralPressed,
+  },
+  danger: {
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.white,
   },
   disabled: {
     opacity: 0.5,
@@ -115,10 +167,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
   primaryText: {
     color: colors.white,
   },
   secondaryText: {
     color: colors.borderStrong,
+  },
+  dangerText: {
+    color: colors.error,
   },
 });

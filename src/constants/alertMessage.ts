@@ -3,6 +3,10 @@ export const ALERT_MESSAGES = {
     title: 'Authentication error',
     message: 'Authentication failed.',
   },
+  SESSION_EXPIRED: {
+    title: 'Session expired',
+    message: 'Your session has expired. Please log in again.',
+  },
   CONTACTS_LOAD_ERROR: {
     title: 'Error',
     message: 'Failed to load contacts. Please login again.',
@@ -15,9 +19,33 @@ export const ALERT_MESSAGES = {
     title: 'Chat unavailable',
     message: 'Could not open this conversation.',
   },
+  USER_PROFILE_LOAD_ERROR: {
+    title: 'Profile unavailable',
+    message: 'Could not load this user profile.',
+  },
+  USER_PROFILE_UPDATE_ERROR: {
+    title: 'Update failed',
+    message: 'Could not update your profile.',
+  },
+  AVATAR_UPDATE_ERROR: {
+    title: 'Avatar update failed',
+    message: 'Could not update your avatar.',
+  },
+  AVATAR_TYPE_UNSUPPORTED: {
+    title: 'Unsupported image',
+    message: 'Please select a JPEG, PNG, or WebP image.',
+  },
   MESSAGE_SEND_ERROR: {
     title: 'Send failed',
     message: 'Could not send message.',
+  },
+  MESSAGE_UPDATE_ERROR: {
+    title: 'Update failed',
+    message: 'Could not update message.',
+  },
+  MESSAGE_DELETE_ERROR: {
+    title: 'Delete failed',
+    message: 'Could not delete message.',
   },
   LOGOUT_SUCCESS: {
     title: 'Logged out',

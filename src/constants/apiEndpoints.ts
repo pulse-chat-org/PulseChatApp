@@ -7,4 +7,6 @@ export const API_ENDPOINTS = {
   MESSAGES: '/api/messages',
   CONVERSATIONS: '/api/conversations',
   DEVICES: '/api/devices',
+  CURRENT_USER_PROFILE: '/api/users/me',
+  USERS: '/api/users',
 } as const;

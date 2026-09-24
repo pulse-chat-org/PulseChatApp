@@ -1,6 +1,6 @@
 export const colors = {
-    primary: '#FF7A4D',
-    primaryPressed: '#F06432',
+  primary: '#FF7A4D',
+  primaryPressed: '#F06432',
   white: '#FFFFFF',
   background: '#F8FAFC',
   surface: '#FFFFFF',
@@ -11,5 +11,6 @@ export const colors = {
   borderStrong: '#374151',
   inputBorder: '#CBD5E1',
   inputBackground: '#F7F7F7',
+  neutralPressed: 'rgba(55, 65, 81, 0.08)',
   error: '#DC2626',
 } as const;

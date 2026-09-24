@@ -1,43 +1,26 @@
 import {
-  getAPNSToken,
   getMessaging,
   getToken,
   onTokenRefresh,
-  registerDeviceForRemoteMessages,
 } from '@react-native-firebase/messaging';
 import { Platform } from 'react-native';
 import { registerDevice } from '../api/devices';
-import { APNS_TOKEN_RETRY } from '../constants/firebaseMessaging';
+import { FIREBASE_MESSAGING_LOGS } from '../constants/firebaseMessaging';
+import { PLATFORM_NAMES, PLATFORMS } from '../constants/platform';
 import { getAppInstanceId } from './appInstance';
 import { saveDeviceId } from './deviceStorage';
 import { requestNotificationPermission } from './notificationPermission';
+import { initializeAndroidNotificationChannel } from './androidNotificationChannel';
 
 function getDeviceName(): string {
-  const platformName = Platform.OS === 'ios' ? 'iOS' : 'Android';
+  const platformName =
+    Platform.OS === PLATFORMS.IOS ? PLATFORM_NAMES.ios : PLATFORM_NAMES.android;
 
   return `${platformName} ${Platform.Version}`;
 }
 
-function delay(milliseconds: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, milliseconds));
-}
-
-async function waitForAPNSToken(): Promise<void> {
-  const messaging = getMessaging();
-
-  for (let attempt = 0; attempt < APNS_TOKEN_RETRY.MAX_ATTEMPTS; attempt += 1) {
-    if (await getAPNSToken(messaging)) {
-      return;
-    }
-
-    await delay(APNS_TOKEN_RETRY.DELAY_MS);
-  }
-
-  throw new Error('APNs token was not available after remote notification registration');
-}
-
 async function syncToken(fcmToken: string): Promise<void> {
-  if (Platform.OS !== 'android' && Platform.OS !== 'ios') {
+  if (Platform.OS !== PLATFORMS.ANDROID && Platform.OS !== PLATFORMS.IOS) {
     return;
   }
 
@@ -54,26 +37,17 @@ async function syncToken(fcmToken: string): Promise<void> {
 }
 
 export async function registerCurrentDevice(): Promise<void> {
-  try {
-    const permitted = await requestNotificationPermission();
+  await initializeAndroidNotificationChannel();
 
-    if (!permitted) {
-      return;
-    }
+  const permitted = await requestNotificationPermission();
 
-    const messaging = getMessaging();
-
-    if (Platform.OS === 'ios') {
-      await registerDeviceForRemoteMessages(messaging);
-      await waitForAPNSToken();
-    }
-
-    const fcmToken = await getToken(messaging);
-
-    await syncToken(fcmToken);
-  } catch (error) {
-    console.warn('Unable to register notification device', error);
+  if (!permitted) {
+    return;
   }
+
+  const fcmToken = await getToken(getMessaging());
+
+  await syncToken(fcmToken);
 }
 
 export function subscribeToTokenRefresh(): () => void {
@@ -81,7 +55,7 @@ export function subscribeToTokenRefresh(): () => void {
     try {
       await syncToken(fcmToken);
     } catch (error) {
-      console.warn('Unable to synchronize refreshed FCM token', error);
+      console.warn(FIREBASE_MESSAGING_LOGS.TOKEN_SYNC_FAILED, error);
     }
   });
 }

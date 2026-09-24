@@ -5,4 +5,22 @@ export const AUTH_SCHEME = {
 export const AUTH_STORAGE = {
   SERVICE: 'pulsechat_auth',
   USERNAME: 'auth',
+  EXPIRED_SERVICE_SUFFIX: 'expired',
+  EXPIRED_USERNAME: 'session',
+  EXPIRED_VALUE: 'expired',
+} as const;
+
+export const AUTH_STATUS = {
+  HYDRATING: 'hydrating',
+  AUTHENTICATED: 'authenticated',
+  GUEST: 'guest',
+} as const;
+
+export const LOGOUT_REASON = {
+  MANUAL: 'manual',
+  EXPIRED: 'expired',
+} as const;
+
+export const AUTH_LOGS = {
+  SESSION_RESTORE_FAILED: 'Unable to restore the authenticated session',
 } as const;
