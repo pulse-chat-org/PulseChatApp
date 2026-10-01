@@ -2,17 +2,17 @@ import type { RemoteMessage } from '@react-native-firebase/messaging';
 import {
   NOTIFICATION_DATA_KEYS,
   NOTIFICATION_DATA_VALUES,
-} from '../constants/firebaseMessaging';
+} from '../../constants/firebaseMessaging';
 import {
   MESSAGE_EVENT_TYPES,
   MESSAGE_STATUS,
   MESSAGE_TYPES,
-} from '../constants/messages';
+} from '../../constants/messages';
 import type {
   MessageEventType,
   MessageNotificationData,
   RealtimeMessageSnapshot,
-} from '../types/notification';
+} from '../../types/notification';
 
 const MESSAGE_EVENT_TYPE_VALUES = Object.values(
   MESSAGE_EVENT_TYPES,
@@ -78,7 +78,7 @@ function parseSnapshot(
   };
 }
 
-export function parseMessageNotification(
+export function parseMessageEvent(
   remoteMessage: RemoteMessage,
 ): MessageNotificationData | null {
   const data = remoteMessage.data;
@@ -93,7 +93,10 @@ export function parseMessageNotification(
   const conversationId = data[NOTIFICATION_DATA_KEYS.CONVERSATION_ID];
   const messageId = data[NOTIFICATION_DATA_KEYS.MESSAGE_ID];
   const senderId = data[NOTIFICATION_DATA_KEYS.SENDER_ID];
-  const senderName = data[NOTIFICATION_DATA_KEYS.SENDER_NAME].toString();
+  const senderName = data[NOTIFICATION_DATA_KEYS.SENDER_NAME];
+  const notificationContent = optionalString(
+    data[NOTIFICATION_DATA_KEYS.CONTENT],
+  );
   const senderAvatarUrl = optionalString(
     data[NOTIFICATION_DATA_KEYS.SENDER_AVATAR_URL],
   );
@@ -109,6 +112,7 @@ export function parseMessageNotification(
     !isRequiredString(conversationId) ||
     !isRequiredString(messageId) ||
     !isRequiredString(senderId) ||
+    !isRequiredString(senderName) ||
     !isRequiredString(userId) ||
     !isRequiredString(messageType) ||
     !Number.isInteger(version) ||
@@ -126,6 +130,7 @@ export function parseMessageNotification(
     senderId,
     senderAvatarUrl,
     senderName,
+    notificationContent,
     userId,
     messageType,
     version,

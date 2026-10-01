@@ -20,12 +20,19 @@ import { SCREENS } from '../constants/navigation';
 import { RootStackParamList } from '../navigations';
 import { ChatReplyContext } from '../contexts/ChatReplyContext';
 import type { MessageResponse } from '../types/response';
-import { MESSAGE_QUERY_FALLBACK, MESSAGE_TYPES } from '../constants/messages';
+import {
+  MESSAGE_QUERY_FALLBACK,
+  MESSAGE_TRANSFER_STATUS,
+  MESSAGE_TYPES,
+} from '../constants/messages';
 import { ACCESSIBILITY_LABELS, UI_TEXT } from '../constants/uiText';
 import { Info } from 'lucide-react-native';
 import Avatar from '../components/Avatar';
 import { AVATAR_SIZES } from '../constants/avatar';
-import { useDirectConversationQuery } from '../hooks/queries/useConversationQueries';
+import {
+  useConversationByIdQuery,
+  useDirectConversationQuery,
+} from '../hooks/queries/useConversationQueries';
 import { useMessagesQuery } from '../hooks/queries/useMessageQueries';
 import {
   useDeleteMessageMutation,
@@ -33,12 +40,26 @@ import {
   useSendMessageMutation,
   useUpdateMessageMutation,
 } from '../hooks/mutations/useMessageMutations';
+import { FIREBASE_MESSAGING_LOGS } from '../constants/firebaseMessaging';
+import { dismissMessageNotification } from '../services/notification/android/synchronizeMessageNotification';
+import { isSessionExpiredError } from '../api/errors';
 
 type ChatScreenRouteProp = RouteProp<
   RootStackParamList,
   typeof SCREENS.CHAT_SCREEN
 >;
 type ChatScreenProps = { route: ChatScreenRouteProp };
+
+function compareMessageOrder(
+  first: MessageResponse,
+  second: MessageResponse,
+): number {
+  if (first.createdAt !== second.createdAt) {
+    return first.createdAt < second.createdAt ? -1 : 1;
+  }
+  if (first.id === second.id) return 0;
+  return first.id < second.id ? -1 : 1;
+}
 
 const createClientMessageId = () =>
   `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -53,12 +74,20 @@ export default function ChatScreen({ route }: ChatScreenProps) {
   const [editingMessage, setEditingMessage] = useState<MessageResponse | null>(
     null,
   );
-  const lastReadTarget = useRef<string | null>(null);
-  const conversationQuery = useDirectConversationQuery({
+  const latestQueuedReadRef = useRef<MessageResponse | null>(null);
+  const pendingReadRef = useRef<MessageResponse | null>(null);
+  const readRequestInFlightRef = useRef(false);
+  const directConversationQuery = useDirectConversationQuery({
     contactId: contact?.id,
     initialConversation,
   });
-  const conversation = initialConversation ?? conversationQuery.data;
+  const notificationConversationQuery = useConversationByIdQuery(
+    notificationConversationId,
+  );
+  const conversation =
+    initialConversation ??
+    directConversationQuery.data ??
+    notificationConversationQuery.data;
   const conversationId = conversation?.id ?? notificationConversationId;
   const targetUserId = contact?.contactUserId ?? conversation?.otherUserId;
   const displayName =
@@ -74,38 +103,73 @@ export default function ChatScreen({ route }: ChatScreenProps) {
   const sendMessageMutation = useSendMessageMutation(conversationId);
   const updateMessageMutation = useUpdateMessageMutation(conversationId);
   const deleteMessageMutation = useDeleteMessageMutation(conversationId);
-  const { mutate: markRead } = useMarkConversationReadMutation();
+  const { mutateAsync: markRead } = useMarkConversationReadMutation();
 
   const messages = useMemo(
     () => messagesQuery.data?.pages.flatMap(page => page.items) ?? [],
     [messagesQuery.data],
   );
 
+  const flushPendingReads = useCallback(async () => {
+    if (!conversationId || readRequestInFlightRef.current) return;
+
+    readRequestInFlightRef.current = true;
+    try {
+      while (pendingReadRef.current) {
+        const target = pendingReadRef.current;
+        pendingReadRef.current = null;
+
+        try {
+          await markRead({
+            conversationId,
+            messageId: target.id,
+            version: target.version,
+          });
+        } catch {
+          latestQueuedReadRef.current = null;
+          pendingReadRef.current = null;
+          return;
+        }
+      }
+    } finally {
+      readRequestInFlightRef.current = false;
+    }
+  }, [conversationId, markRead]);
+
   const handleVisibleMessagesChanged = useCallback(
     (visibleMessages: MessageResponse[]) => {
       if (!conversationId) return;
-      const newestVisibleIncoming = visibleMessages.find(
-        message => !message.sentByCurrentUser,
-      );
-      if (!newestVisibleIncoming) return;
-      const target = `${newestVisibleIncoming.id}:${newestVisibleIncoming.version}`;
-      if (lastReadTarget.current === target) return;
-      lastReadTarget.current = target;
 
-      markRead(
-        {
-          conversationId,
-          messageId: newestVisibleIncoming.id,
-          version: newestVisibleIncoming.version,
-        },
-        {
-          onError: () => {
-            lastReadTarget.current = null;
-          },
-        },
-      );
+      const newestVisibleIncoming = visibleMessages
+        .filter(message => !message.sentByCurrentUser)
+        .reduce<MessageResponse | null>(
+          (newest, message) =>
+            !newest || compareMessageOrder(message, newest) > 0
+              ? message
+              : newest,
+          null,
+        );
+      if (
+        !newestVisibleIncoming ||
+        newestVisibleIncoming.recipientTransferStatus ===
+          MESSAGE_TRANSFER_STATUS.READ
+      ) {
+        return;
+      }
+
+      const latestQueuedRead = latestQueuedReadRef.current;
+      if (
+        latestQueuedRead &&
+        compareMessageOrder(newestVisibleIncoming, latestQueuedRead) <= 0
+      ) {
+        return;
+      }
+
+      latestQueuedReadRef.current = newestVisibleIncoming;
+      pendingReadRef.current = newestVisibleIncoming;
+      void flushPendingReads();
     },
-    [conversationId, markRead],
+    [conversationId, flushPendingReads],
   );
 
   const handleSend = useCallback(
@@ -119,7 +183,8 @@ export default function ChatScreen({ route }: ChatScreenProps) {
           replyToMessageId: replyingToMessage?.id,
         });
         setReplyingToMessage(null);
-      } catch {
+      } catch (error) {
+        if (isSessionExpiredError(error)) return;
         Alert.alert(
           ALERT_MESSAGES.MESSAGE_SEND_ERROR.title,
           ALERT_MESSAGES.MESSAGE_SEND_ERROR.message,
@@ -133,7 +198,8 @@ export default function ChatScreen({ route }: ChatScreenProps) {
     async (messageId: string, text: string) => {
       try {
         await updateMessageMutation.mutateAsync({ messageId, content: text });
-      } catch {
+      } catch (error) {
+        if (isSessionExpiredError(error)) return;
         Alert.alert(
           ALERT_MESSAGES.MESSAGE_UPDATE_ERROR.title,
           ALERT_MESSAGES.MESSAGE_UPDATE_ERROR.message,
@@ -146,11 +212,13 @@ export default function ChatScreen({ route }: ChatScreenProps) {
   const handleDelete = useCallback(
     (message: MessageResponse) => {
       deleteMessageMutation.mutate(message.id, {
-        onError: () =>
+        onError: error => {
+          if (isSessionExpiredError(error)) return;
           Alert.alert(
             ALERT_MESSAGES.MESSAGE_DELETE_ERROR.title,
             ALERT_MESSAGES.MESSAGE_DELETE_ERROR.message,
-          ),
+          );
+        },
       });
     },
     [deleteMessageMutation],
@@ -178,12 +246,25 @@ export default function ChatScreen({ route }: ChatScreenProps) {
   }, [navigation, targetUserId]);
 
   useEffect(() => {
-    if (conversationQuery.isError)
+    const queryError =
+      directConversationQuery.error ?? notificationConversationQuery.error;
+    if (queryError && !isSessionExpiredError(queryError)) {
       Alert.alert(
         ALERT_MESSAGES.CONVERSATION_OPEN_ERROR.title,
         ALERT_MESSAGES.CONVERSATION_OPEN_ERROR.message,
       );
-  }, [conversationQuery.isError]);
+    }
+  }, [directConversationQuery.error, notificationConversationQuery.error]);
+
+  useEffect(() => {
+    if (!conversationId) {
+      return;
+    }
+
+    dismissMessageNotification(conversationId).catch(error => {
+      console.warn(FIREBASE_MESSAGING_LOGS.NOTIFICATION_DISMISS_FAILED, error);
+    });
+  }, [conversationId]);
 
   return (
     <ChatReplyContext.Provider value={replyContextValue}>
@@ -216,7 +297,9 @@ export default function ChatScreen({ route }: ChatScreenProps) {
           loading={
             (!conversationId &&
               Boolean(contact?.id) &&
-              conversationQuery.isPending) ||
+              directConversationQuery.isPending) ||
+            (Boolean(notificationConversationId) &&
+              notificationConversationQuery.isPending) ||
             (Boolean(conversationId) && messagesQuery.isPending)
           }
           onLoadMore={() =>

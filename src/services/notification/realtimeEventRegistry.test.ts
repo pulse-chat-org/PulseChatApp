@@ -1,24 +1,24 @@
-import { processRealtimeEventOnce } from './realtimeEventRegistry';
+import { shareInFlightRealtimeOperation } from './realtimeEventRegistry';
 
-describe('processRealtimeEventOnce', () => {
+describe('shareInFlightRealtimeOperation', () => {
   it('shares one handler execution while an event is in flight', async () => {
     const handler = jest.fn(async () => undefined);
 
     await Promise.all([
-      processRealtimeEventOnce('in-flight-event', handler),
-      processRealtimeEventOnce('in-flight-event', handler),
+      shareInFlightRealtimeOperation('in-flight-event', handler),
+      shareInFlightRealtimeOperation('in-flight-event', handler),
     ]);
 
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
-  it('does not process a completed event again', async () => {
+  it('allows a completed operation to run again', async () => {
     const handler = jest.fn(async () => undefined);
 
-    await processRealtimeEventOnce('completed-event', handler);
-    await processRealtimeEventOnce('completed-event', handler);
+    await shareInFlightRealtimeOperation('completed-event', handler);
+    await shareInFlightRealtimeOperation('completed-event', handler);
 
-    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledTimes(2);
   });
 
   it('allows an event to retry after a failure', async () => {
@@ -28,10 +28,10 @@ describe('processRealtimeEventOnce', () => {
       .mockResolvedValueOnce(undefined);
 
     await expect(
-      processRealtimeEventOnce('retry-event', handler),
+      shareInFlightRealtimeOperation('retry-event', handler),
     ).rejects.toThrow('failed');
     await expect(
-      processRealtimeEventOnce('retry-event', handler),
+      shareInFlightRealtimeOperation('retry-event', handler),
     ).resolves.toBeUndefined();
 
     expect(handler).toHaveBeenCalledTimes(2);

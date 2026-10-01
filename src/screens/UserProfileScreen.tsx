@@ -10,6 +10,7 @@ import { UI_TEXT } from '../constants/uiText';
 import { useUserProfileQuery } from '../hooks/queries/useUserQueries';
 import type { RootStackParamList } from '../navigations';
 import { colors } from '../theme';
+import { isSessionExpiredError } from '../api/errors';
 
 type UserProfileScreenProps = {
   route: RouteProp<RootStackParamList, typeof SCREENS.USER_PROFILE_SCREEN>;
@@ -24,13 +25,13 @@ export default function UserProfileScreen({ route }: UserProfileScreenProps) {
     : UI_TEXT.USER_PROFILE;
 
   useEffect(() => {
-    if (profileQuery.isError) {
+    if (profileQuery.isError && !isSessionExpiredError(profileQuery.error)) {
       Alert.alert(
         ALERT_MESSAGES.USER_PROFILE_LOAD_ERROR.title,
         ALERT_MESSAGES.USER_PROFILE_LOAD_ERROR.message,
       );
     }
-  }, [profileQuery.isError]);
+  }, [profileQuery.error, profileQuery.isError]);
 
   return (
     <ScreenContainer title="" isBlockedBack={false}>
@@ -40,7 +41,11 @@ export default function UserProfileScreen({ route }: UserProfileScreenProps) {
         </View>
       ) : (
         <View style={styles.profileHeader}>
-          <Avatar url={null} fullName={fullName} size={AVATAR_SIZES.PROFILE} />
+          <Avatar
+            url={profile?.avatarUrl}
+            fullName={fullName}
+            size={AVATAR_SIZES.PROFILE}
+          />
           <Text style={styles.fullName}>{fullName}</Text>
         </View>
       )}

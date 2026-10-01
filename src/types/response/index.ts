@@ -38,6 +38,9 @@ export type MessageResponse = {
   status: (typeof MESSAGE_STATUS)[keyof typeof MESSAGE_STATUS];
   version: number;
   transfer: MessageTransferSummary | null;
+  recipientTransferStatus:
+    | (typeof MESSAGE_TRANSFER_STATUS)[keyof typeof MESSAGE_TRANSFER_STATUS]
+    | null;
   createdAt: string;
   editedAt: string | null;
   deletedAt: string | null;

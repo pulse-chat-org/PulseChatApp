@@ -9,4 +9,5 @@ export const API_ENDPOINTS = {
   DEVICES: '/api/devices',
   CURRENT_USER_PROFILE: '/api/users/me',
   USERS: '/api/users',
+  MESSAGE_DELIVERY_CATCH_UP: '/api/messages/deliveries/catch-up',
 } as const;

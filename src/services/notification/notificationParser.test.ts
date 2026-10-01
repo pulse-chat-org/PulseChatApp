@@ -1,6 +1,6 @@
 import type { RemoteMessage } from '@react-native-firebase/messaging';
-import { MESSAGE_EVENT_TYPES } from '../constants/messages';
-import { parseMessageNotification } from './notificationParser';
+import { MESSAGE_EVENT_TYPES } from '../../constants/messages';
+import { parseMessageEvent } from './notificationParser';
 
 const VALID_DATA = {
   eventId: 'event-id',
@@ -18,9 +18,9 @@ function createRemoteMessage(data?: Record<string, string>): RemoteMessage {
   return { data } as RemoteMessage;
 }
 
-describe('parseMessageNotification', () => {
+describe('parseMessageEvent', () => {
   it('parses a valid message event', () => {
-    expect(parseMessageNotification(createRemoteMessage(VALID_DATA))).toEqual({
+    expect(parseMessageEvent(createRemoteMessage(VALID_DATA))).toEqual({
       ...VALID_DATA,
       version: 2,
     });
@@ -33,6 +33,6 @@ describe('parseMessageNotification', () => {
     ['invalid version', { ...VALID_DATA, version: 'invalid' }],
     ['non-positive version', { ...VALID_DATA, version: '0' }],
   ])('rejects %s', (_caseName, data) => {
-    expect(parseMessageNotification(createRemoteMessage(data))).toBeNull();
+    expect(parseMessageEvent(createRemoteMessage(data))).toBeNull();
   });
 });

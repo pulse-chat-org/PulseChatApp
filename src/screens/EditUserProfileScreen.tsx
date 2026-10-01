@@ -23,6 +23,7 @@ import { useUpdateCurrentUserProfileMutation } from '../hooks/mutations/useUserM
 import { useAppSelector } from '../store/hooks';
 import { colors } from '../theme';
 import type { UserProfileFormValues } from '../types/form';
+import { isSessionExpiredError } from '../api/errors';
 
 export default function EditUserProfileScreen() {
   const navigation = useNavigation();
@@ -50,7 +51,8 @@ export default function EditUserProfileScreen() {
           phoneNumber: values.phoneNumber.trim(),
         });
         navigation.goBack();
-      } catch {
+      } catch (error) {
+        if (isSessionExpiredError(error)) return;
         Alert.alert(
           ALERT_MESSAGES.USER_PROFILE_UPDATE_ERROR.title,
           ALERT_MESSAGES.USER_PROFILE_UPDATE_ERROR.message,

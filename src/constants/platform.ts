@@ -11,3 +11,7 @@ export const PLATFORM_NAMES = {
 export const ANDROID_NOTIFICATION_PERMISSION_API_LEVEL = 33;
 
 export const IOS_NOTIFICATION_OPTIONS = ['alert', 'badge', 'sound'] as const;
+
+export const APP_STATES = {
+  ACTIVE: 'active',
+} as const;

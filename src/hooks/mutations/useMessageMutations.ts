@@ -44,6 +44,22 @@ type CachedMessageUpdateOptions = {
   prependIfMissing?: boolean;
 };
 
+function mergeTransferStatus(
+  cachedMessage: MessageResponse,
+  updatedMessage: MessageResponse,
+): MessageResponse {
+  const cachedStatus = cachedMessage.transfer?.status;
+  const updatedStatus = updatedMessage.transfer?.status;
+  const cachedStatusIsNewer =
+    cachedStatus === MESSAGE_TRANSFER_STATUS.READ ||
+    (cachedStatus === MESSAGE_TRANSFER_STATUS.DELIVERED &&
+      updatedStatus === MESSAGE_TRANSFER_STATUS.SENT);
+
+  return cachedStatusIsNewer
+    ? { ...updatedMessage, transfer: cachedMessage.transfer }
+    : updatedMessage;
+}
+
 function updateCachedMessage(
   queryClient: QueryClient,
   conversationId: string,
@@ -70,7 +86,7 @@ function updateCachedMessage(
           }
 
           messageFound = true;
-          return updatedMessage;
+          return mergeTransferStatus(message, updatedMessage);
         }),
       }));
 
@@ -131,6 +147,7 @@ export function useSendMessageMutation(conversationId?: string) {
           deliveredCount: 0,
           readCount: 0,
         },
+        recipientTransferStatus: null,
         createdAt: new Date().toISOString(),
         editedAt: null,
         deletedAt: null,
@@ -212,6 +229,45 @@ export function useMarkConversationReadMutation() {
   return useMutation({
     mutationFn: markConversationRead,
     onSuccess: (_response, request) => {
+      queryClient.setQueryData<InfiniteData<MessagePageResponse>>(
+        queryKeys.messages(request.conversationId),
+        current => {
+          if (!current) return current;
+
+          const targetMessage = current.pages
+            .flatMap(page => page.items)
+            .find(message => message.id === request.messageId);
+          if (!targetMessage) return current;
+
+          return {
+            ...current,
+            pages: current.pages.map(page => ({
+              ...page,
+              items: page.items.map(message => {
+                if (
+                  message.sentByCurrentUser ||
+                  message.recipientTransferStatus ===
+                    MESSAGE_TRANSFER_STATUS.READ
+                ) {
+                  return message;
+                }
+
+                const isBeforeTarget =
+                  message.createdAt < targetMessage.createdAt ||
+                  (message.createdAt === targetMessage.createdAt &&
+                    message.id <= targetMessage.id);
+
+                return isBeforeTarget
+                  ? {
+                      ...message,
+                      recipientTransferStatus: MESSAGE_TRANSFER_STATUS.READ,
+                    }
+                  : message;
+              }),
+            })),
+          };
+        },
+      );
       queryClient.setQueryData<ConversationResponse[]>(
         queryKeys.conversations,
         current =>

@@ -3,21 +3,21 @@ import find from 'lodash/find';
 import findIndex from 'lodash/findIndex';
 import flatMap from 'lodash/flatMap';
 import some from 'lodash/some';
-import { queryKeys } from '../constants/queryKeys';
+import { queryKeys } from '../../constants/queryKeys';
 import {
   REACT_QUERY_CONFIG,
   REALTIME_QUERY_SYNC_SCOPES,
-} from '../constants/reactQuery';
+} from '../../constants/reactQuery';
 import {
   MESSAGE_EVENT_TYPES,
   MESSAGE_TRANSFER_STATUS,
-} from '../constants/messages';
+} from '../../constants/messages';
 import type {
   ConversationResponse,
   MessagePageResponse,
   MessageResponse,
-} from '../types/response';
-import type { MessageNotificationData } from '../types/notification';
+} from '../../types/response';
+import type { MessageNotificationData } from '../../types/notification';
 
 type MessageQuerySyncScope = {
   conversations: boolean;
@@ -71,14 +71,14 @@ function getTransferFallbackScope(
     queryKeys.conversations,
   );
   const messages = messagePages ? flatMap(messagePages, 'items') : undefined;
+  const cachedMessage = find(messages, { id: event.messageId });
   const conversationLastMessage = find(conversations, {
     id: event.conversationId,
   })?.lastMessage;
   const scope = {
-    messages: requiresCachedMessageFallback(
-      find(messages, { id: event.messageId }),
-      event,
-    ),
+    messages:
+      Boolean(messagePages) &&
+      (!cachedMessage || requiresCachedMessageFallback(cachedMessage, event)),
     conversations: requiresCachedMessageFallback(
       conversationLastMessage?.id === event.messageId
         ? conversationLastMessage
@@ -126,6 +126,7 @@ function createMessageSnapshot(
     status: event.snapshot.status,
     version: event.version,
     transfer: null,
+    recipientTransferStatus: MESSAGE_TRANSFER_STATUS.DELIVERED,
     createdAt: event.snapshot.createdAt,
     editedAt: event.snapshot.editedAt,
     deletedAt: event.snapshot.deletedAt,
@@ -178,7 +179,13 @@ function updateMessageFromEvent(
   if (message.id !== event.messageId) return message;
 
   if (snapshot) {
-    return message.version > snapshot.version ? message : snapshot;
+    return message.version > snapshot.version
+      ? message
+      : {
+          ...snapshot,
+          recipientTransferStatus:
+            message.recipientTransferStatus ?? snapshot.recipientTransferStatus,
+        };
   }
 
   return updateTransferStatus(message, event);
@@ -235,9 +242,7 @@ function patchConversationsCache(
   queryClient: QueryClient,
   event: MessageNotificationData,
   snapshot: MessageResponse | null,
-): boolean {
-  let conversationFound = false;
-
+): void {
   queryClient.setQueryData<ConversationResponse[]>(
     queryKeys.conversations,
     current => {
@@ -248,52 +253,30 @@ function patchConversationsCache(
       });
       if (conversationIndex < 0) return current;
 
-      conversationFound = true;
       const conversation = current[conversationIndex];
       let lastMessage = conversation.lastMessage;
-      let unreadCount = conversation.unreadCount;
-
-      if (snapshot && event.eventType === MESSAGE_EVENT_TYPES.CREATED) {
-        lastMessage = snapshot;
-        unreadCount += 1;
-      } else if (lastMessage?.id === event.messageId) {
+      if (lastMessage?.id === event.messageId) {
         lastMessage = updateMessageFromEvent(lastMessage, event, snapshot);
       }
 
-      if (
-        lastMessage === conversation.lastMessage &&
-        unreadCount === conversation.unreadCount
-      ) {
+      if (lastMessage === conversation.lastMessage) {
         return current;
       }
 
       const updatedConversation = {
         ...conversation,
         lastMessage,
-        unreadCount,
-        lastMessageAt:
-          event.eventType === MESSAGE_EVENT_TYPES.CREATED && snapshot
-            ? snapshot.createdAt
-            : conversation.lastMessageAt,
+        lastMessageAt: conversation.lastMessageAt,
       };
 
-      if (event.eventType !== MESSAGE_EVENT_TYPES.CREATED) {
-        return current.map((item, index) =>
-          index === conversationIndex ? updatedConversation : item,
-        );
-      }
-
-      return [
-        updatedConversation,
-        ...current.filter((_, index) => index !== conversationIndex),
-      ];
+      return current.map((item, index) =>
+        index === conversationIndex ? updatedConversation : item,
+      );
     },
   );
-
-  return conversationFound;
 }
 
-export function synchronizeMessageEvent(
+export function syncMessageCachesFromEvent(
   queryClient: QueryClient,
   event: MessageNotificationData,
 ): Promise<void> {
@@ -306,7 +289,7 @@ export function synchronizeMessageEvent(
   const transferFallbackScope = getTransferFallbackScope(queryClient, event);
 
   if (transferFallbackScope) {
-    return synchronizeMessageQueries(
+    return flushPendingMessageQueries(
       queryClient,
       event.conversationId,
       transferFallbackScope,
@@ -322,7 +305,7 @@ export function synchronizeMessageEvent(
     );
 
     return contentFallbackScope.messages || contentFallbackScope.conversations
-      ? synchronizeMessageQueries(
+      ? flushPendingMessageQueries(
           queryClient,
           event.conversationId,
           contentFallbackScope,
@@ -331,23 +314,18 @@ export function synchronizeMessageEvent(
   }
 
   patchMessagesCache(queryClient, event, snapshot);
-  const conversationFound = patchConversationsCache(
-    queryClient,
-    event,
-    snapshot,
-  );
 
-  if (
-    event.eventType === MESSAGE_EVENT_TYPES.CREATED &&
-    conversationsCacheExists &&
-    !conversationFound
-  ) {
-    return synchronizeMessageQueries(
-      queryClient,
-      event.conversationId,
-      REALTIME_QUERY_SYNC_SCOPES.CONVERSATIONS_ONLY,
-    );
+  if (event.eventType === MESSAGE_EVENT_TYPES.CREATED) {
+    return conversationsCacheExists
+      ? flushPendingMessageQueries(
+          queryClient,
+          event.conversationId,
+          REALTIME_QUERY_SYNC_SCOPES.CONVERSATIONS_ONLY,
+        )
+      : Promise.resolve();
   }
+
+  patchConversationsCache(queryClient, event, snapshot);
 
   return Promise.resolve();
 }
@@ -388,7 +366,7 @@ async function processPendingQueries(queryClient: QueryClient): Promise<void> {
   }
 }
 
-export function synchronizeMessageQueries(
+export function flushPendingMessageQueries(
   queryClient: QueryClient,
   conversationId: string,
   scope: MessageQuerySyncScope = REALTIME_QUERY_SYNC_SCOPES.FULL,

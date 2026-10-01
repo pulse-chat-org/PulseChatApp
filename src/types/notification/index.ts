@@ -27,6 +27,7 @@ export type MessageNotificationData = {
   senderId: string;
   senderName: string;
   senderAvatarUrl: string | null;
+  notificationContent: string | null;
   userId: string;
   messageType: string;
   version: number;

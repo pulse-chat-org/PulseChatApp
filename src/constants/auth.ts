@@ -24,3 +24,11 @@ export const LOGOUT_REASON = {
 export const AUTH_LOGS = {
   SESSION_RESTORE_FAILED: 'Unable to restore the authenticated session',
 } as const;
+
+export const JWT_CONFIG = {
+  SEGMENT_SEPARATOR: '.',
+  PAYLOAD_INDEX: 1,
+  BASE64_BLOCK_SIZE: 4,
+  BASE64_PADDING: '=',
+  MILLISECONDS_PER_SECOND: 1000,
+} as const;

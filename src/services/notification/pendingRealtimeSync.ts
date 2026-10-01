@@ -1,27 +1,22 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import uniq from 'lodash/uniq';
 import type { QueryClient } from '@tanstack/react-query';
-import { APP_CACHE_STORAGE } from '../constants/storage';
-import { synchronizeMessageQueries } from './messageQuerySync';
+import { flushPendingMessageQueries } from './messageQuerySync';
+import {
+  APP_ASYNC_STORAGE,
+  readAppAsyncStorage,
+  removeAppAsyncStorage,
+  writeAppAsyncStorage,
+} from '../appAsyncStorage';
 
 async function readPendingConversationIds(): Promise<string[]> {
-  const stored = await AsyncStorage.getItem(
-    APP_CACHE_STORAGE.PENDING_REALTIME_CONVERSATIONS,
+  const pendingConversationIds = await readAppAsyncStorage(
+    APP_ASYNC_STORAGE.PENDING_REALTIME_CONVERSATIONS,
   );
 
-  if (!stored) return [];
+  if (pendingConversationIds) return pendingConversationIds;
 
-  try {
-    const parsed: unknown = JSON.parse(stored);
-    return Array.isArray(parsed)
-      ? parsed.filter((value): value is string => typeof value === 'string')
-      : [];
-  } catch {
-    await AsyncStorage.removeItem(
-      APP_CACHE_STORAGE.PENDING_REALTIME_CONVERSATIONS,
-    );
-    return [];
-  }
+  await removeAppAsyncStorage(APP_ASYNC_STORAGE.PENDING_REALTIME_CONVERSATIONS);
+  return [];
 }
 
 export async function queuePendingRealtimeSync(
@@ -33,9 +28,9 @@ export async function queuePendingRealtimeSync(
     conversationId,
   ]);
 
-  await AsyncStorage.setItem(
-    APP_CACHE_STORAGE.PENDING_REALTIME_CONVERSATIONS,
-    JSON.stringify(updatedConversationIds),
+  await writeAppAsyncStorage(
+    APP_ASYNC_STORAGE.PENDING_REALTIME_CONVERSATIONS,
+    updatedConversationIds,
   );
 }
 
@@ -48,7 +43,7 @@ export async function synchronizePendingRealtimeQueries(
 
   await Promise.all(
     pendingConversationIds.map(conversationId =>
-      synchronizeMessageQueries(queryClient, conversationId),
+      flushPendingMessageQueries(queryClient, conversationId),
     ),
   );
 
@@ -59,14 +54,14 @@ export async function synchronizePendingRealtimeQueries(
   );
 
   if (remainingConversationIds.length === 0) {
-    await AsyncStorage.removeItem(
-      APP_CACHE_STORAGE.PENDING_REALTIME_CONVERSATIONS,
+    await removeAppAsyncStorage(
+      APP_ASYNC_STORAGE.PENDING_REALTIME_CONVERSATIONS,
     );
     return;
   }
 
-  await AsyncStorage.setItem(
-    APP_CACHE_STORAGE.PENDING_REALTIME_CONVERSATIONS,
-    JSON.stringify(remainingConversationIds),
+  await writeAppAsyncStorage(
+    APP_ASYNC_STORAGE.PENDING_REALTIME_CONVERSATIONS,
+    remainingConversationIds,
   );
 }

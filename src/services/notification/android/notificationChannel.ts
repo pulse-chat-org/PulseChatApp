@@ -1,6 +1,6 @@
 import notifee from '@notifee/react-native';
 import { Platform } from 'react-native';
-import { ANDROID_NOTIFICATION_CHANNELS } from '../constants/notifications';
+import { ANDROID_NOTIFICATION_CHANNELS } from '../../../constants/notifications';
 
 export async function initializeAndroidNotificationChannel(): Promise<void> {
   if (Platform.OS !== 'android') {

@@ -4,13 +4,13 @@ import {
   onTokenRefresh,
 } from '@react-native-firebase/messaging';
 import { Platform } from 'react-native';
-import { registerDevice } from '../api/devices';
-import { FIREBASE_MESSAGING_LOGS } from '../constants/firebaseMessaging';
-import { PLATFORM_NAMES, PLATFORMS } from '../constants/platform';
-import { getAppInstanceId } from './appInstance';
-import { saveDeviceId } from './deviceStorage';
+import { registerDevice } from '../../api/devices';
+import { FIREBASE_MESSAGING_LOGS } from '../../constants/firebaseMessaging';
+import { PLATFORM_NAMES, PLATFORMS } from '../../constants/platform';
+import { getAppInstanceId } from '../appInstance';
+import { saveDeviceId } from '../deviceStorage';
 import { requestNotificationPermission } from './notificationPermission';
-import { initializeAndroidNotificationChannel } from './androidNotificationChannel';
+import { initializeAndroidNotificationChannel } from './android/notificationChannel';
 
 function getDeviceName(): string {
   const platformName =

@@ -18,6 +18,20 @@ export async function getConversations(
   );
 }
 
+export async function getConversationById(
+  conversationId: string,
+  signal?: AbortSignal,
+): Promise<ConversationResponse> {
+  const response = await authenticatedFetch(
+    `${BACKEND_URL}${API_ENDPOINTS.CONVERSATIONS}/${conversationId}`,
+    { signal },
+  );
+  return parseJsonResponse<ConversationResponse>(
+    response,
+    API_ERRORS.CONVERSATION_OPEN,
+  );
+}
+
 export async function getOrCreateDirectConversation(
   contactId: string,
 ): Promise<ConversationResponse> {

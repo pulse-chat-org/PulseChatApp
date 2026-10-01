@@ -9,11 +9,17 @@ import {
 import { navigationRef } from '../navigations';
 import { NAVIGATION_EVENTS, SCREENS } from '../constants/navigation';
 import { FIREBASE_MESSAGING_LOGS } from '../constants/firebaseMessaging';
-import { processOpenedMessage } from '../services/messageRealtimeSync';
+import { handleOpenedNotification } from '../services/notification/messageRealtimeSync';
+import { AppState, Platform } from 'react-native';
+import notifee, { EventType, type Notification } from '@notifee/react-native';
+import { APP_STATES, PLATFORMS } from '../constants/platform';
+import { NOTIFICATION_PRESS_ACTIONS } from '../constants/notifications';
+import { consumePendingNotificationNavigation } from '../services/notification/pendingNotificationNavigation';
 
 export function useNotificationNavigation(enabled: boolean): void {
   const queryClient = useQueryClient();
   const pendingConversationIdRef = useRef<string | null>(null);
+  const handledNotificationEventIdsRef = useRef(new Set<string>());
 
   useEffect(() => {
     if (!enabled) {
@@ -22,6 +28,7 @@ export function useNotificationNavigation(enabled: boolean): void {
 
     let active = true;
     const messaging = getMessaging();
+    const handledNotificationEventIds = handledNotificationEventIdsRef.current;
     const navigateToConversation = (conversationId: string) => {
       if (!active) {
         return;
@@ -35,6 +42,34 @@ export function useNotificationNavigation(enabled: boolean): void {
       pendingConversationIdRef.current = null;
       navigationRef.navigate(SCREENS.CHAT_SCREEN, { conversationId });
     };
+
+    const openNotifeeNotification = (notification?: Notification): void => {
+      const eventId = notification?.data?.eventId;
+      const conversationId = notification?.data?.conversationId;
+
+      if (
+        typeof eventId !== 'string' ||
+        typeof conversationId !== 'string' ||
+        handledNotificationEventIds.has(eventId)
+      ) {
+        return;
+      }
+
+      handledNotificationEventIds.add(eventId);
+      navigateToConversation(conversationId);
+    };
+
+    const openPendingNotification = async (): Promise<void> => {
+      const pending = await consumePendingNotificationNavigation();
+
+      if (!pending || handledNotificationEventIds.has(pending.eventId)) {
+        return;
+      }
+
+      handledNotificationEventIds.add(pending.eventId);
+      navigateToConversation(pending.conversationId);
+    };
+
     const openConversation = async (
       remoteMessage: RemoteMessage | null,
     ): Promise<void> => {
@@ -42,7 +77,7 @@ export function useNotificationNavigation(enabled: boolean): void {
         return;
       }
 
-      const event = await processOpenedMessage(remoteMessage, queryClient);
+      const event = await handleOpenedNotification(remoteMessage, queryClient);
 
       if (event) {
         navigateToConversation(event.conversationId);
@@ -65,6 +100,15 @@ export function useNotificationNavigation(enabled: boolean): void {
       },
     );
 
+    const unsubscribeNotifee = notifee.onForegroundEvent(({ type, detail }) => {
+      if (
+        type === EventType.PRESS &&
+        detail.pressAction?.id === NOTIFICATION_PRESS_ACTIONS.OPEN_CONVERSATION
+      ) {
+        openNotifeeNotification(detail.notification);
+      }
+    });
+
     getInitialNotification(messaging)
       .then(openConversation)
       .catch(error => {
@@ -74,11 +118,46 @@ export function useNotificationNavigation(enabled: boolean): void {
         );
       });
 
+    const appStateSubscription = AppState.addEventListener(
+      'change',
+      nextAppState => {
+        if (
+          Platform.OS === PLATFORMS.ANDROID &&
+          nextAppState === APP_STATES.ACTIVE
+        ) {
+          openPendingNotification().catch(error => {
+            console.warn(
+              FIREBASE_MESSAGING_LOGS.NOTIFICATION_NAVIGATION_FAILED,
+              error,
+            );
+          });
+        }
+      },
+    );
+
+    if (Platform.OS === PLATFORMS.ANDROID) {
+      notifee
+        .getInitialNotification()
+        .then(initialNotification => {
+          openNotifeeNotification(initialNotification?.notification);
+          return openPendingNotification();
+        })
+        .catch(error => {
+          console.warn(
+            FIREBASE_MESSAGING_LOGS.NOTIFICATION_NAVIGATION_FAILED,
+            error,
+          );
+        });
+    }
+
     return () => {
       active = false;
       pendingConversationIdRef.current = null;
       unsubscribe();
       unsubscribeNavigationReady();
+      unsubscribeNotifee();
+      appStateSubscription.remove();
+      handledNotificationEventIds.clear();
     };
   }, [enabled, queryClient]);
 }

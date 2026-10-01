@@ -14,4 +14,10 @@ export const API_ERRORS = {
   DEVICE_REGISTER: 'Failed to register device',
   DEVICE_UNREGISTER: 'Failed to unregister device',
   AUTH_TOKENS_MISSING: 'Authentication response did not include tokens',
+  MESSAGE_DELIVERY_CATCH_UP: 'Unable to catch up message deliveries',
+  SESSION_EXPIRED: 'The authenticated session has expired',
+} as const;
+
+export const API_ERROR_NAMES = {
+  SESSION_EXPIRED: 'SessionExpiredError',
 } as const;

@@ -22,6 +22,7 @@ import type { RootStackParamList } from '../navigations';
 import { guestSession } from '../store/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { colors } from '../theme';
+import { isSessionExpiredError } from '../api/errors';
 
 export default function CurrentUserProfileScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
@@ -38,7 +39,8 @@ export default function CurrentUserProfileScreen() {
     try {
       await logoutMutation.mutateAsync();
       dispatch(guestSession(LOGOUT_REASON.MANUAL));
-    } catch {
+    } catch (error) {
+      if (isSessionExpiredError(error)) return;
       Alert.alert(
         ALERT_MESSAGES.LOGOUT_ERROR.title,
         ALERT_MESSAGES.LOGOUT_ERROR.message,
@@ -77,7 +79,8 @@ export default function CurrentUserProfileScreen() {
           name: asset.fileName ?? PROFILE_IMAGE_DEFAULT_FILE_NAME,
         },
       });
-    } catch {
+    } catch (error) {
+      if (isSessionExpiredError(error)) return;
       Alert.alert(
         ALERT_MESSAGES.AVATAR_UPDATE_ERROR.title,
         ALERT_MESSAGES.AVATAR_UPDATE_ERROR.message,

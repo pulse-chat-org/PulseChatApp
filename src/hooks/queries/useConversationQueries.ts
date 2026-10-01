@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
+  getConversationById,
   getConversations,
   getOrCreateDirectConversation,
 } from '../../api/conversations';
@@ -11,6 +12,16 @@ export function useConversationsQuery() {
   return useQuery({
     queryKey: queryKeys.conversations,
     queryFn: ({ signal }) => getConversations(signal),
+  });
+}
+
+export function useConversationByIdQuery(conversationId?: string) {
+  return useQuery({
+    queryKey: queryKeys.conversationById(
+      conversationId ?? MESSAGE_QUERY_FALLBACK.UNKNOWN_CONVERSATION,
+    ),
+    queryFn: ({ signal }) => getConversationById(conversationId!, signal),
+    enabled: Boolean(conversationId),
   });
 }
 

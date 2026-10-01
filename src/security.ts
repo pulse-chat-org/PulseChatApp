@@ -2,7 +2,7 @@ import * as Keychain from 'react-native-keychain';
 import { storeIdToken } from './config';
 import { BACKEND_URL } from './config';
 import { API_ENDPOINTS } from './constants/apiEndpoints';
-import { AUTH_SCHEME, AUTH_STORAGE } from './constants/auth';
+import { AUTH_SCHEME, AUTH_STORAGE, JWT_CONFIG } from './constants/auth';
 import { CONTENT_TYPES, HTTP_HEADERS, HTTP_METHODS } from './constants/http';
 import {
   clearStoredDeviceId,
@@ -15,7 +15,41 @@ type AuthTokens = {
   refreshToken?: string;
 };
 
+type FirebaseIdTokenPayload = {
+  exp?: number;
+};
+
+type Base64Decoder = {
+  atob(value: string): string;
+};
+
 const EXPIRED_SESSION_SERVICE = `${AUTH_STORAGE.SERVICE}-${AUTH_STORAGE.EXPIRED_SERVICE_SUFFIX}`;
+
+function isIdTokenExpired(idToken: string): boolean {
+  try {
+    const payloadSegment = idToken.split(JWT_CONFIG.SEGMENT_SEPARATOR)[
+      JWT_CONFIG.PAYLOAD_INDEX
+    ];
+    if (!payloadSegment) return true;
+
+    const base64Payload = payloadSegment.replace(/-/g, '+').replace(/_/g, '/');
+    const paddedPayload = base64Payload.padEnd(
+      Math.ceil(base64Payload.length / JWT_CONFIG.BASE64_BLOCK_SIZE) *
+        JWT_CONFIG.BASE64_BLOCK_SIZE,
+      JWT_CONFIG.BASE64_PADDING,
+    );
+    const payload = JSON.parse(
+      (globalThis as unknown as Base64Decoder).atob(paddedPayload),
+    ) as FirebaseIdTokenPayload;
+
+    return (
+      typeof payload.exp !== 'number' ||
+      payload.exp * JWT_CONFIG.MILLISECONDS_PER_SECOND <= Date.now()
+    );
+  } catch {
+    return true;
+  }
+}
 
 async function clearExpiredSessionMarker(): Promise<void> {
   await Keychain.resetGenericPassword({ service: EXPIRED_SESSION_SERVICE });
@@ -78,7 +112,7 @@ export async function restoreSession(): Promise<AuthTokens | null> {
   const tokens = await readTokens();
   if (!tokens) return null;
 
-  if (tokens.idToken) {
+  if (tokens.idToken && !isIdTokenExpired(tokens.idToken)) {
     storeIdToken(tokens.idToken);
     return tokens;
   }

@@ -18,7 +18,7 @@ import {
   MESSAGE_LIST_CONFIG,
   MESSAGE_TRANSFER_STATUS,
 } from '../constants/messages';
-import { UI_TEXT } from '../constants/uiText';
+import { ACCESSIBILITY_LABELS, UI_TEXT } from '../constants/uiText';
 import { ChevronDown } from 'lucide-react-native';
 
 type ChatMessageListProps = {
@@ -47,10 +47,12 @@ export default function ChatMessageList({
 }: ChatMessageListProps) {
   const listRef = React.useRef<FlatList<MessageResponse>>(null);
   const previousIdsRef = React.useRef<Set<string> | null>(null);
+  const previousLatestMessageIdRef = React.useRef<string | null>(null);
   const isAtBottomRef = React.useRef(true);
   const visibleMessagesCallbackRef = React.useRef(onVisibleMessagesChanged);
   visibleMessagesCallbackRef.current = onVisibleMessagesChanged;
   const [newMessageCount, setNewMessageCount] = React.useState(0);
+  const [isAwayFromLatest, setIsAwayFromLatest] = React.useState(false);
   const latestOutgoingMessageId = React.useMemo(
     () => messages.find(message => message.sentByCurrentUser)?.id,
     [messages],
@@ -80,13 +82,20 @@ export default function ChatMessageList({
   React.useEffect(() => {
     const currentIds = new Set(messages.map(message => message.id));
     const previousIds = previousIdsRef.current;
+    const previousLatestMessageId = previousLatestMessageIdRef.current;
     if (previousIds && !isAtBottomRef.current) {
-      const receivedCount = messages.filter(
-        message => !previousIds.has(message.id) && !message.sentByCurrentUser,
-      ).length;
+      const previousLatestMessageIndex = previousLatestMessageId
+        ? messages.findIndex(message => message.id === previousLatestMessageId)
+        : 0;
+      const receivedCount = messages
+        .slice(0, Math.max(previousLatestMessageIndex, 0))
+        .filter(
+          message => !previousIds.has(message.id) && !message.sentByCurrentUser,
+        ).length;
       if (receivedCount > 0) setNewMessageCount(count => count + receivedCount);
     }
     previousIdsRef.current = currentIds;
+    previousLatestMessageIdRef.current = messages[0]?.id ?? null;
   }, [messages]);
 
   const handleScroll = React.useCallback(
@@ -95,7 +104,10 @@ export default function ChatMessageList({
         event.nativeEvent.contentOffset.y <=
         MESSAGE_LIST_CONFIG.BOTTOM_OFFSET_THRESHOLD;
       isAtBottomRef.current = isAtBottom;
-      if (isAtBottom) setNewMessageCount(0);
+      setIsAwayFromLatest(!isAtBottom);
+      if (isAtBottom) {
+        setNewMessageCount(0);
+      }
     },
     [],
   );
@@ -103,6 +115,7 @@ export default function ChatMessageList({
   const scrollToLatest = React.useCallback(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
     isAtBottomRef.current = true;
+    setIsAwayFromLatest(false);
     setNewMessageCount(0);
   }, []);
   const renderItem: ListRenderItem<MessageResponse> = ({ item }) => {
@@ -152,11 +165,20 @@ export default function ChatMessageList({
           ) : undefined
         }
       />
-      {newMessageCount > 0 ? (
-        <Pressable style={styles.newMessageButton} onPress={scrollToLatest}>
+      {isAwayFromLatest ? (
+        <Pressable
+          style={styles.newMessageButton}
+          accessibilityLabel={ACCESSIBILITY_LABELS.JUMP_TO_LATEST_MESSAGE}
+          onPress={scrollToLatest}
+        >
           <Text style={styles.newMessageText}>
-            {newMessageCount}{' '}
-            {newMessageCount === 1 ? UI_TEXT.NEW_MESSAGE : UI_TEXT.NEW_MESSAGES}
+            {newMessageCount > 0
+              ? `${newMessageCount} ${
+                  newMessageCount === 1
+                    ? UI_TEXT.NEW_MESSAGE
+                    : UI_TEXT.NEW_MESSAGES
+                }`
+              : UI_TEXT.JUMP_TO_LATEST}
           </Text>
           <ChevronDown color={colors.text} size={18} />
         </Pressable>

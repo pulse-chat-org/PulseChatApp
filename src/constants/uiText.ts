@@ -23,6 +23,7 @@ export const UI_TEXT = {
   REPLY_TO_MESSAGE: 'Replying to message',
   NEW_MESSAGE: 'new message',
   NEW_MESSAGES: 'new messages',
+  JUMP_TO_LATEST: 'Jump to latest',
   AVATAR_FALLBACK: '?',
   AVATAR_ACCESSIBILITY_SUFFIX: ' avatar',
   YOU: 'You',
@@ -52,6 +53,7 @@ export const ACCESSIBILITY_LABELS = {
   VIEW_CURRENT_USER_PROFILE: 'View your profile',
   EDIT_CURRENT_USER_PROFILE: 'Edit your profile',
   CHANGE_PROFILE_AVATAR: 'Change profile avatar',
+  JUMP_TO_LATEST_MESSAGE: 'Jump to latest message',
 } as const;
 
 export const DASHBOARD_VIEWS = {

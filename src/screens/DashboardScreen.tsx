@@ -16,6 +16,7 @@ import { ACCESSIBILITY_LABELS } from '../constants/uiText';
 import { useContactsQuery } from '../hooks/queries/useContactQueries';
 import { useConversationsQuery } from '../hooks/queries/useConversationQueries';
 import { useOpenConversationMutation } from '../hooks/mutations/useConversationMutations';
+import { isSessionExpiredError } from '../api/errors';
 
 export default function DashboardScreen() {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
@@ -30,7 +31,7 @@ export default function DashboardScreen() {
   const openConversationMutation = useOpenConversationMutation();
 
   useEffect(() => {
-    if (contactsQuery.isError) {
+    if (contactsQuery.isError && !isSessionExpiredError(contactsQuery.error)) {
       Alert.alert(
         ALERT_MESSAGES.CONTACTS_LOAD_ERROR.title,
         ALERT_MESSAGES.CONTACTS_LOAD_ERROR.message,
@@ -64,7 +65,8 @@ export default function DashboardScreen() {
           contact.id,
         );
         navigation.navigate(SCREENS.CHAT_SCREEN, { contact, conversation });
-      } catch {
+      } catch (error) {
+        if (isSessionExpiredError(error)) return;
         Alert.alert(
           ALERT_MESSAGES.CONVERSATION_OPEN_ERROR.title,
           ALERT_MESSAGES.CONVERSATION_OPEN_ERROR.message,

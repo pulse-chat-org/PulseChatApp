@@ -8,7 +8,7 @@ import {
   ANDROID_NOTIFICATION_PERMISSION_API_LEVEL,
   IOS_NOTIFICATION_OPTIONS,
   PLATFORMS,
-} from '../constants/platform';
+} from '../../constants/platform';
 
 async function requestAndroidPermission(): Promise<boolean> {
   if (Number(Platform.Version) < ANDROID_NOTIFICATION_PERMISSION_API_LEVEL) {

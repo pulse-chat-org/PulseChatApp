@@ -117,3 +117,21 @@ export async function deleteMessage(
     API_ERRORS.MESSAGE_DELETE,
   );
 }
+
+export async function catchUpMessageDeliveries({
+  signal,
+}: {
+  signal?: AbortSignal;
+} = {}): Promise<void> {
+  const response = await authenticatedFetch(
+    `${BACKEND_URL}${API_ENDPOINTS.MESSAGE_DELIVERY_CATCH_UP}`,
+    {
+      method: HTTP_METHODS.POST,
+      signal,
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(API_ERRORS.MESSAGE_DELIVERY_CATCH_UP);
+  }
+}

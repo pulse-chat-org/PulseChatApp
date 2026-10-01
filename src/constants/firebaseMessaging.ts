@@ -6,6 +6,8 @@ export const FIREBASE_MESSAGING_LOGS = {
   INVALID_MESSAGE_PAYLOAD: 'Invalid realtime message payload',
   REALTIME_SYNC_FAILED: 'Unable to synchronize realtime message',
   PENDING_SYNC_STORAGE_FAILED: 'Unable to store pending realtime sync',
+  NOTIFICATION_NAVIGATION_FAILED: 'Unable to process notification navigation',
+  NOTIFICATION_DISMISS_FAILED: 'Unable to dismiss message notification',
 } as const;
 
 export const NOTIFICATION_DATA_KEYS = {
@@ -35,7 +37,6 @@ export const NOTIFICATION_DATA_VALUES = {
 } as const;
 
 export const REALTIME_EVENT_CONFIG = {
-  MAX_PROCESSED_EVENTS: 200,
   REGISTRY_KEY_SEPARATOR: ':',
 } as const;
 
