@@ -13,13 +13,13 @@ import {
 import ChatMessageItem from './ChatMessageItem';
 import type { MessageResponse } from '../types/response';
 import { colors } from '../theme';
-import { listStyles } from '../constants/styles/listStyles';
 import {
   MESSAGE_LIST_CONFIG,
   MESSAGE_TRANSFER_STATUS,
 } from '../constants/messages';
 import { ACCESSIBILITY_LABELS, UI_TEXT } from '../constants/uiText';
 import { ChevronDown } from 'lucide-react-native';
+import MessageListSkeleton from './MessageListSkeleton';
 
 type ChatMessageListProps = {
   messages: MessageResponse[];
@@ -135,11 +135,7 @@ export default function ChatMessageList({
   };
 
   if (loading) {
-    return (
-      <View style={listStyles.centeredState}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <MessageListSkeleton />;
   }
 
   return (

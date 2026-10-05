@@ -1,6 +1,5 @@
 import React, { useCallback } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   ListRenderItem,
   RefreshControl,
@@ -13,6 +12,8 @@ import { colors } from '../theme';
 import { listStyles } from '../constants/styles/listStyles';
 import { UI_TEXT } from '../constants/uiText';
 import ConversationItem from './ConversationItem';
+import ListItemSkeleton from './ListItemSkeleton';
+import { SKELETON_CONFIG } from '../constants/skeleton';
 
 type ConversationListProps = {
   conversations: ConversationResponse[];
@@ -36,8 +37,10 @@ export default function ConversationList({
 
   if (loading && !refreshing) {
     return (
-      <View style={listStyles.centeredState}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View>
+        {Array.from({ length: SKELETON_CONFIG.LIST_ITEM_COUNT }, (_, index) => (
+          <ListItemSkeleton key={index} />
+        ))}
       </View>
     );
   }

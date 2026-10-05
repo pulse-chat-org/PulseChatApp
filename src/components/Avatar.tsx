@@ -7,6 +7,7 @@ import {
   AVATAR_TEXT_SIZE_RATIO,
 } from '../constants/avatar';
 import { colors } from '../theme';
+import Skeleton from './Skeleton';
 
 type AvatarProps = {
   url?: string | null;
@@ -16,6 +17,7 @@ type AvatarProps = {
 
 function Avatar({ url, fullName, size = AVATAR_SIZES.DEFAULT }: AvatarProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const { initials, backgroundColor } = useMemo(() => {
     const normalizedName = fullName.trim().toLowerCase();
     const value = normalizedName
@@ -62,12 +64,20 @@ function Avatar({ url, fullName, size = AVATAR_SIZES.DEFAULT }: AvatarProps) {
 
   if (imageSource) {
     return (
-      <Image
-        source={imageSource}
+      <View
         style={[styles.avatar, sizeStyle]}
         accessibilityLabel={accessibilityLabel}
-        onError={handleImageError}
-      />
+      >
+        <Image
+          source={imageSource}
+          style={styles.image}
+          onLoad={() => setLoadedUrl(imageUrl)}
+          onError={handleImageError}
+        />
+        {loadedUrl !== imageUrl && (
+          <Skeleton width={size} height={size} borderRadius={size / 2} />
+        )}
+      </View>
     );
   }
 
@@ -86,6 +96,13 @@ export default memo(Avatar);
 const styles = StyleSheet.create({
   avatar: {
     overflow: 'hidden',
+  },
+  image: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
   },
   fallback: {
     justifyContent: 'center',

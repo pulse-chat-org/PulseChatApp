@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ListRenderItem,
   Text,
-  ActivityIndicator,
   RefreshControl,
 } from 'react-native';
 import ContactItem from './ContactItem';
@@ -13,6 +12,8 @@ import type { ContactResponse } from '../types/response';
 import { colors } from '../theme';
 import { listStyles } from '../constants/styles/listStyles';
 import { UI_TEXT } from '../constants/uiText';
+import ListItemSkeleton from './ListItemSkeleton';
+import { SKELETON_CONFIG } from '../constants/skeleton';
 
 type ContactListProps = {
   contacts: ContactResponse[];
@@ -36,8 +37,10 @@ export default function ContactList({
 
   if (loading && !refreshing) {
     return (
-      <View style={listStyles.centeredState}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={styles.container}>
+        {Array.from({ length: SKELETON_CONFIG.LIST_ITEM_COUNT }, (_, index) => (
+          <ListItemSkeleton key={index} />
+        ))}
       </View>
     );
   }

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
 import Avatar from '../components/Avatar';
 import ScreenContainer from '../components/ScreenContainer';
@@ -11,6 +11,8 @@ import { useUserProfileQuery } from '../hooks/queries/useUserQueries';
 import type { RootStackParamList } from '../navigations';
 import { colors } from '../theme';
 import { isSessionExpiredError } from '../api/errors';
+import Skeleton, { SkeletonGroup } from '../components/Skeleton';
+import { SKELETON_DIMENSIONS } from '../constants/skeleton';
 
 type UserProfileScreenProps = {
   route: RouteProp<RootStackParamList, typeof SCREENS.USER_PROFILE_SCREEN>;
@@ -36,9 +38,18 @@ export default function UserProfileScreen({ route }: UserProfileScreenProps) {
   return (
     <ScreenContainer title="" isBlockedBack={false}>
       {profileQuery.isPending ? (
-        <View style={styles.loading}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <SkeletonGroup style={styles.profileHeader}>
+          <Skeleton
+            width={AVATAR_SIZES.PROFILE}
+            height={AVATAR_SIZES.PROFILE}
+            borderRadius={AVATAR_SIZES.PROFILE / 2}
+          />
+          <Skeleton
+            width={SKELETON_DIMENSIONS.PROFILE_NAME_WIDTH}
+            height={SKELETON_DIMENSIONS.PROFILE_NAME_HEIGHT}
+            borderRadius={SKELETON_DIMENSIONS.TEXT_RADIUS}
+          />
+        </SkeletonGroup>
       ) : (
         <View style={styles.profileHeader}>
           <Avatar
@@ -54,11 +65,6 @@ export default function UserProfileScreen({ route }: UserProfileScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   profileHeader: {
     alignItems: 'center',
     gap: 14,

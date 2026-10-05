@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import {
   NavigationProp,
   RouteProp,
@@ -43,6 +43,8 @@ import {
 import { FIREBASE_MESSAGING_LOGS } from '../constants/firebaseMessaging';
 import { dismissMessageNotification } from '../services/notification/android/synchronizeMessageNotification';
 import { isSessionExpiredError } from '../api/errors';
+import Skeleton, { SkeletonGroup } from '../components/Skeleton';
+import { SKELETON_DIMENSIONS } from '../constants/skeleton';
 
 type ChatScreenRouteProp = RouteProp<
   RootStackParamList,
@@ -98,6 +100,12 @@ export default function ChatScreen({ route }: ChatScreenProps) {
     conversation?.otherUsername ||
     UI_TEXT.APP_NAME;
   const targetAvatarUrl = contact?.avatarUrl ?? conversation?.otherAvatarUrl;
+  const isConversationDetailsLoading =
+    (!initialConversation &&
+      Boolean(contact?.id) &&
+      directConversationQuery.isPending) ||
+    (Boolean(notificationConversationId) &&
+      notificationConversationQuery.isPending);
 
   const messagesQuery = useMessagesQuery(conversationId);
   const sendMessageMutation = useSendMessageMutation(conversationId);
@@ -269,14 +277,29 @@ export default function ChatScreen({ route }: ChatScreenProps) {
   return (
     <ChatReplyContext.Provider value={replyContextValue}>
       <ScreenContainer
-        title={displayName}
+        title={isConversationDetailsLoading ? '' : displayName}
         isBlockedBack={false}
         titleLeading={
-          <Avatar
-            url={targetAvatarUrl}
-            fullName={displayName}
-            size={AVATAR_SIZES.MINI}
-          />
+          isConversationDetailsLoading ? (
+            <SkeletonGroup style={styles.headerSkeleton}>
+              <Skeleton
+                width={AVATAR_SIZES.MINI}
+                height={AVATAR_SIZES.MINI}
+                borderRadius={AVATAR_SIZES.MINI / 2}
+              />
+              <Skeleton
+                width={SKELETON_DIMENSIONS.CHAT_HEADER_NAME_WIDTH}
+                height={SKELETON_DIMENSIONS.CHAT_HEADER_NAME_HEIGHT}
+                borderRadius={SKELETON_DIMENSIONS.TEXT_RADIUS}
+              />
+            </SkeletonGroup>
+          ) : (
+            <Avatar
+              url={targetAvatarUrl}
+              fullName={displayName}
+              size={AVATAR_SIZES.MINI}
+            />
+          )
         }
         headerRight={
           <AppButton
@@ -295,11 +318,7 @@ export default function ChatScreen({ route }: ChatScreenProps) {
           targetFullName={displayName}
           targetAvatarUrl={targetAvatarUrl}
           loading={
-            (!conversationId &&
-              Boolean(contact?.id) &&
-              directConversationQuery.isPending) ||
-            (Boolean(notificationConversationId) &&
-              notificationConversationQuery.isPending) ||
+            isConversationDetailsLoading ||
             (Boolean(conversationId) && messagesQuery.isPending)
           }
           onLoadMore={() =>
@@ -319,3 +338,11 @@ export default function ChatScreen({ route }: ChatScreenProps) {
     </ChatReplyContext.Provider>
   );
 }
+
+const styles = StyleSheet.create({
+  headerSkeleton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+});

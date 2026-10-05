@@ -4,6 +4,8 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
+import find from 'lodash/find';
+import flatMap from 'lodash/flatMap';
 import {
   createMessage,
   deleteMessage,
@@ -234,9 +236,9 @@ export function useMarkConversationReadMutation() {
         current => {
           if (!current) return current;
 
-          const targetMessage = current.pages
-            .flatMap(page => page.items)
-            .find(message => message.id === request.messageId);
+          const targetMessage = find(flatMap(current.pages, 'items'), {
+            id: request.messageId,
+          });
           if (!targetMessage) return current;
 
           return {
