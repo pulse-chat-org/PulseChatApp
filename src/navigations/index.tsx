@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   createNavigationContainerRef,
+  type LinkingOptions,
   NavigationContainer,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -12,7 +13,7 @@ import ChatScreen from '../screens/ChatScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
 import CurrentUserProfileScreen from '../screens/CurrentUserProfileScreen';
 import EditUserProfileScreen from '../screens/EditUserProfileScreen';
-import { SCREENS } from '../constants/navigation';
+import { DEEP_LINKS, SCREENS } from '../constants/navigation';
 import type { SessionUser } from '../types/form';
 import type { ContactResponse, ConversationResponse } from '../types/response';
 
@@ -36,6 +37,15 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
+const AUTHENTICATED_LINKING: LinkingOptions<RootStackParamList> = {
+  prefixes: [DEEP_LINKS.PREFIX],
+  config: {
+    screens: {
+      [SCREENS.CHAT_SCREEN]: DEEP_LINKS.CONVERSATION_PATH,
+    },
+  },
+};
+
 type NavigationProps = {
   user: SessionUser | null;
   onAuthSuccess?: () => void;
@@ -43,7 +53,10 @@ type NavigationProps = {
 
 export default function Navigation({ user, onAuthSuccess }: NavigationProps) {
   return (
-    <NavigationContainer ref={navigationRef}>
+    <NavigationContainer
+      ref={navigationRef}
+      linking={user ? AUTHENTICATED_LINKING : undefined}
+    >
       <Stack.Navigator
         key={user ? 'authenticated' : 'unauthenticated'}
         initialRouteName={

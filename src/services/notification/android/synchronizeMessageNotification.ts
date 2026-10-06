@@ -1,20 +1,11 @@
-import notifee, {
-  AndroidStyle,
-  type AndroidMessagingStyle,
-} from '@notifee/react-native';
 import { Platform } from 'react-native';
 import { MESSAGE_EVENT_TYPES } from '../../../constants/messages';
 import { NOTIFICATION_TEXT } from '../../../constants/notificationText';
 import {
   ANDROID_NOTIFICATION_HISTORY,
-  ANDROID_NOTIFICATION_LAUNCH_ACTIVITIES,
-  ANDROID_NOTIFICATION_CHANNELS,
-  NOTIFICATION_ICONS,
   NOTIFICATION_IDS,
-  NOTIFICATION_PRESS_ACTIONS,
 } from '../../../constants/notifications';
 import { PLATFORMS } from '../../../constants/platform';
-import { UI_TEXT } from '../../../constants/uiText';
 import type { MessageNotificationData } from '../../../types/notification';
 import {
   clearAndroidNotificationHistory,
@@ -22,6 +13,11 @@ import {
   saveAndroidNotificationHistory,
   type AndroidNotificationHistoryMessage,
 } from './notificationHistory';
+import {
+  cancelConversationNotification,
+  displayConversationNotification,
+  isConversationNotificationDisplayed,
+} from './conversationNotification';
 
 const synchronizationQueues = new Map<string, Promise<void>>();
 
@@ -35,36 +31,10 @@ function getMessageTimestamp(event: MessageNotificationData): number {
   return Number.isNaN(timestamp) ? Date.now() : timestamp;
 }
 
-function createMessagingStyle(
-  userId: string,
-  messages: AndroidNotificationHistoryMessage[],
-): AndroidMessagingStyle {
-  return {
-    type: AndroidStyle.MESSAGING,
-    person: {
-      id: userId,
-      name: UI_TEXT.YOU,
-    },
-    messages: messages.map(message => ({
-      text: message.text,
-      timestamp: message.timestamp,
-      person: {
-        id: message.senderId,
-        name: message.senderName,
-        icon: message.senderAvatarUrl ?? undefined,
-      },
-    })),
-  };
-}
-
 async function isNotificationDisplayed(
   conversationId: string,
 ): Promise<boolean> {
-  const notificationId = getNotificationId(conversationId);
-  const displayedNotifications = await notifee.getDisplayedNotifications();
-  return displayedNotifications.some(
-    item => item.notification.id === notificationId,
-  );
+  return isConversationNotificationDisplayed(getNotificationId(conversationId));
 }
 
 function createHistoryMessage(
@@ -91,27 +61,13 @@ async function displayHistory(
     return;
   }
 
-  await notifee.displayNotification({
-    id: getNotificationId(event.conversationId),
-    title: latestMessage.senderName,
-    body: latestMessage.text,
-    data: {
-      eventId: event.eventId,
-      conversationId: event.conversationId,
-      messageId: latestMessage.messageId,
-      senderId: latestMessage.senderId,
-    },
-    android: {
-      channelId: ANDROID_NOTIFICATION_CHANNELS.MESSAGES.ID,
-      smallIcon: NOTIFICATION_ICONS.SMALL,
-      largeIcon: latestMessage.senderAvatarUrl ?? undefined,
-      style: createMessagingStyle(event.userId, messages),
-      pressAction: {
-        id: NOTIFICATION_PRESS_ACTIONS.OPEN_CONVERSATION,
-        launchActivity: ANDROID_NOTIFICATION_LAUNCH_ACTIVITIES.DEFAULT,
-      },
-    },
-  });
+  await displayConversationNotification(
+    getNotificationId(event.conversationId),
+    event.conversationId,
+    latestMessage.senderName,
+    latestMessage.senderAvatarUrl,
+    messages,
+  );
 }
 
 async function displayCreatedMessage(
@@ -182,7 +138,7 @@ export async function dismissMessageNotification(
   }
 
   await Promise.all([
-    notifee.cancelNotification(getNotificationId(conversationId)),
+    cancelConversationNotification(getNotificationId(conversationId)),
     clearAndroidNotificationHistory(conversationId),
   ]);
 }

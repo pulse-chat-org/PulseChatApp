@@ -12,3 +12,8 @@ export const SCREENS = {
 export const NAVIGATION_EVENTS = {
   READY: 'ready',
 } as const;
+
+export const DEEP_LINKS = {
+  PREFIX: 'pulsechat://',
+  CONVERSATION_PATH: 'conversation/:conversationId',
+} as const;

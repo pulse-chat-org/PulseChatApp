@@ -27,3 +27,7 @@ export const ANDROID_NOTIFICATION_LAUNCH_ACTIVITIES = {
 export const NOTIFICATION_ICONS = {
   SMALL: 'ic_notification',
 } as const;
+
+export const ANDROID_CONVERSATION_NOTIFICATIONS = {
+  NATIVE_MODULE_NAME: 'ConversationNotification',
+} as const;
