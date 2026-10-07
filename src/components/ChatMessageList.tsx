@@ -29,6 +29,14 @@ type ChatMessageListProps = {
   onVisibleMessagesChanged?: (messages: MessageResponse[]) => void;
   targetFullName: string;
   targetAvatarUrl?: string | null;
+  targetUserId?: string;
+  targetOnline: boolean;
+  onLoadNewer?: () => void;
+  hasNewer?: boolean;
+  loadingNewer?: boolean;
+  onJumpToLatest?: () => Promise<void>;
+  onLatestPositionChange?: (atLatest: boolean) => void;
+  historyAnchor?: string;
 };
 
 type MessageViewToken = {
@@ -44,27 +52,40 @@ export default function ChatMessageList({
   onVisibleMessagesChanged,
   targetFullName,
   targetAvatarUrl,
+  targetUserId,
+  targetOnline,
+  onLoadNewer,
+  hasNewer,
+  loadingNewer,
+  onJumpToLatest,
+  onLatestPositionChange,
+  historyAnchor,
 }: ChatMessageListProps) {
   const listRef = React.useRef<FlatList<MessageResponse>>(null);
   const previousIdsRef = React.useRef<Set<string> | null>(null);
   const previousLatestMessageIdRef = React.useRef<string | null>(null);
+  const previousHistoryAnchorRef = React.useRef(historyAnchor);
   const isAtBottomRef = React.useRef(true);
   const visibleMessagesCallbackRef = React.useRef(onVisibleMessagesChanged);
   visibleMessagesCallbackRef.current = onVisibleMessagesChanged;
   const [newMessageCount, setNewMessageCount] = React.useState(0);
   const [isAwayFromLatest, setIsAwayFromLatest] = React.useState(false);
-  const latestOutgoingMessageId = React.useMemo(
-    () => messages.find(message => message.sentByCurrentUser)?.id,
-    [messages],
-  );
-  const latestReadMessageId = React.useMemo(() => {
-    if (!messages[0]?.sentByCurrentUser) return undefined;
-
-    return messages.find(
-      message =>
-        message.sentByCurrentUser &&
-        message.transfer?.status === MESSAGE_TRANSFER_STATUS.READ,
-    )?.id;
+  const [showJumpToLatest, setShowJumpToLatest] = React.useState(false);
+  const { latestOutgoingMessageId, latestReadMessageId } = React.useMemo(() => {
+    let outgoingId: string | undefined;
+    let readId: string | undefined;
+    const showReadReceipt = Boolean(messages[0]?.sentByCurrentUser);
+    for (const message of messages) {
+      if (!message.sentByCurrentUser) continue;
+      outgoingId ??= message.id;
+      if (
+        showReadReceipt &&
+        message.transfer?.status === MESSAGE_TRANSFER_STATUS.READ
+      )
+        readId ??= message.id;
+      if (outgoingId && (!showReadReceipt || readId)) break;
+    }
+    return { latestOutgoingMessageId: outgoingId, latestReadMessageId: readId };
   }, [messages]);
   const viewabilityConfig = React.useRef({
     viewAreaCoveragePercentThreshold:
@@ -80,23 +101,34 @@ export default function ChatMessageList({
   ).current;
 
   React.useEffect(() => {
-    const currentIds = new Set(messages.map(message => message.id));
     const previousIds = previousIdsRef.current;
     const previousLatestMessageId = previousLatestMessageIdRef.current;
-    if (previousIds && !isAtBottomRef.current) {
-      const previousLatestMessageIndex = previousLatestMessageId
-        ? messages.findIndex(message => message.id === previousLatestMessageId)
-        : 0;
-      const receivedCount = messages
-        .slice(0, Math.max(previousLatestMessageIndex, 0))
-        .filter(
-          message => !previousIds.has(message.id) && !message.sentByCurrentUser,
-        ).length;
+    const isHistoryNavigation =
+      previousHistoryAnchorRef.current !== historyAnchor;
+    if (
+      previousIds &&
+      previousLatestMessageId === (messages[0]?.id ?? null) &&
+      !isHistoryNavigation
+    )
+      return;
+    if (previousIds && !isAtBottomRef.current && !isHistoryNavigation) {
+      let receivedCount = 0;
+      let previousHeadFound = false;
+      for (const message of messages) {
+        if (message.id === previousLatestMessageId) {
+          previousHeadFound = true;
+          break;
+        }
+        if (!previousIds.has(message.id) && !message.sentByCurrentUser)
+          receivedCount += 1;
+      }
+      if (!previousHeadFound) receivedCount = 0;
       if (receivedCount > 0) setNewMessageCount(count => count + receivedCount);
     }
-    previousIdsRef.current = currentIds;
+    previousIdsRef.current = new Set(messages.map(message => message.id));
     previousLatestMessageIdRef.current = messages[0]?.id ?? null;
-  }, [messages]);
+    previousHistoryAnchorRef.current = historyAnchor;
+  }, [messages, historyAnchor]);
 
   const handleScroll = React.useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -105,34 +137,54 @@ export default function ChatMessageList({
         MESSAGE_LIST_CONFIG.BOTTOM_OFFSET_THRESHOLD;
       isAtBottomRef.current = isAtBottom;
       setIsAwayFromLatest(!isAtBottom);
+      setShowJumpToLatest(
+        event.nativeEvent.contentOffset.y >=
+          MESSAGE_LIST_CONFIG.JUMP_TO_LATEST_OFFSET_THRESHOLD,
+      );
       if (isAtBottom) {
         setNewMessageCount(0);
       }
+      onLatestPositionChange?.(isAtBottom && !hasNewer);
     },
-    [],
+    [hasNewer, onLatestPositionChange],
   );
 
-  const scrollToLatest = React.useCallback(() => {
-    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  const scrollToLatest = React.useCallback(async () => {
+    if (hasNewer) await onJumpToLatest?.();
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
     isAtBottomRef.current = true;
     setIsAwayFromLatest(false);
+    setShowJumpToLatest(false);
     setNewMessageCount(0);
-  }, []);
-  const renderItem: ListRenderItem<MessageResponse> = ({ item }) => {
-    const isLatestOutgoing = item.id === latestOutgoingMessageId;
-    return (
-      <ChatMessageItem
-        message={item}
-        showDeliveryStatus={
-          isLatestOutgoing &&
-          item.transfer?.status !== MESSAGE_TRANSFER_STATUS.READ
-        }
-        showReadAvatar={item.id === latestReadMessageId}
-        targetFullName={targetFullName}
-        targetAvatarUrl={targetAvatarUrl}
-      />
-    );
-  };
+    onLatestPositionChange?.(true);
+  }, [hasNewer, onJumpToLatest, onLatestPositionChange]);
+  const renderItem = React.useCallback<ListRenderItem<MessageResponse>>(
+    ({ item }) => {
+      const isLatestOutgoing = item.id === latestOutgoingMessageId;
+      return (
+        <ChatMessageItem
+          message={item}
+          showDeliveryStatus={
+            isLatestOutgoing &&
+            item.transfer?.status !== MESSAGE_TRANSFER_STATUS.READ
+          }
+          showReadAvatar={item.id === latestReadMessageId}
+          targetFullName={targetFullName}
+          targetAvatarUrl={targetAvatarUrl}
+          targetUserId={targetUserId}
+          targetOnline={targetOnline}
+        />
+      );
+    },
+    [
+      latestOutgoingMessageId,
+      latestReadMessageId,
+      targetFullName,
+      targetAvatarUrl,
+      targetUserId,
+      targetOnline,
+    ],
+  );
 
   if (loading) {
     return <MessageListSkeleton />;
@@ -144,8 +196,17 @@ export default function ChatMessageList({
         ref={listRef}
         data={messages}
         renderItem={renderItem}
-        keyExtractor={i => i.id}
+        keyExtractor={i => i.clientMessageId ?? i.id}
         inverted
+        maintainVisibleContentPosition={
+          isAwayFromLatest || hasNewer ? { minIndexForVisible: 0 } : undefined
+        }
+        onContentSizeChange={() => {
+          if (!isAwayFromLatest && !hasNewer)
+            listRef.current?.scrollToOffset({ offset: 0, animated: false });
+        }}
+        onStartReached={onLoadNewer}
+        onStartReachedThreshold={MESSAGE_LIST_CONFIG.END_REACHED_THRESHOLD}
         contentContainerStyle={styles.content}
         onEndReached={onLoadMore}
         onEndReachedThreshold={MESSAGE_LIST_CONFIG.END_REACHED_THRESHOLD}
@@ -160,8 +221,13 @@ export default function ChatMessageList({
             </View>
           ) : undefined
         }
+        ListHeaderComponent={
+          loadingNewer ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : undefined
+        }
       />
-      {isAwayFromLatest ? (
+      {showJumpToLatest || hasNewer ? (
         <Pressable
           style={styles.newMessageButton}
           accessibilityLabel={ACCESSIBILITY_LABELS.JUMP_TO_LATEST_MESSAGE}

@@ -7,6 +7,20 @@ export const UI_TEXT = {
   MESSAGES: 'Messages',
   CHATS: 'Chats',
   CONTACTS: 'Contacts',
+  NOTIFICATIONS: 'Notifications',
+  ME: 'Me',
+  NOTIFICATIONS_COMING_SOON: 'Notifications are not available yet',
+  FRIENDS: 'Friends',
+  SUGGESTED_FRIENDS: 'Suggested friends',
+  ADD_FRIEND: 'Add',
+  NO_FRIEND_SUGGESTIONS: 'No new suggestions',
+  ONLINE: 'Online',
+  OFFLINE: 'Offline',
+  FRIEND: 'Friend',
+  FRIEND_ACTIONS: 'Friend actions',
+  UNFRIEND: 'Unfriend',
+  YES: 'Yes',
+  NO: 'No',
   APP_NAME: 'PulseChat',
   MESSAGE_DELETED: 'Message deleted',
   MESSAGE_EDITED: 'Edited',
@@ -41,6 +55,9 @@ export const UI_TEXT = {
   FIRST_NAME: 'First name',
   LAST_NAME: 'Last name',
   PHONE_NUMBER: 'Phone number',
+  SEARCH_CONVERSATIONS: 'Search conversations',
+  SEARCH_CONTACTS: 'Search contacts',
+  NO_SEARCH_RESULTS: 'No matching results',
 } as const;
 
 export const ACCESSIBILITY_LABELS = {
@@ -53,10 +70,17 @@ export const ACCESSIBILITY_LABELS = {
   VIEW_CURRENT_USER_PROFILE: 'View your profile',
   EDIT_CURRENT_USER_PROFILE: 'Edit your profile',
   CHANGE_PROFILE_AVATAR: 'Change profile avatar',
+  ADD_FRIEND: 'Add friend',
+  MESSAGE_USER: 'Message user',
+  MANAGE_FRIEND: 'Manage friend',
+  CLOSE_FRIEND_ACTIONS: 'Close friend actions',
+  UNFRIEND: 'Unfriend',
   JUMP_TO_LATEST_MESSAGE: 'Jump to latest message',
+  CLEAR_SEARCH: 'Clear search',
 } as const;
 
 export const DASHBOARD_VIEWS = {
-  CHATS: 'chats',
+  MESSAGES: 'messages',
   CONTACTS: 'contacts',
+  NOTIFICATIONS: 'notifications',
 } as const;

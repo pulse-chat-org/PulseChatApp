@@ -32,6 +32,13 @@ export const CONVERSATION_TYPES = {
 
 export const MESSAGE_PAGE_SIZE = '30';
 
+export const MESSAGE_HISTORY = {
+  MAX_PAGES: 5,
+  CURSOR_PARAM: 'cursor',
+  SIZE_PARAM: 'size',
+  NEWER_PARAM: 'newer',
+} as const;
+
 export const MESSAGE_QUERY_FALLBACK = {
   UNKNOWN_CONVERSATION: 'unknown',
   PENDING_CONVERSATION: 'pending',
@@ -43,6 +50,7 @@ export const MESSAGE_LIST_CONFIG = {
   VIEW_AREA_COVERAGE_PERCENT_THRESHOLD: 60,
   END_REACHED_THRESHOLD: 0.3,
   BOTTOM_OFFSET_THRESHOLD: 24,
+  JUMP_TO_LATEST_OFFSET_THRESHOLD: 100,
 } as const;
 
 export const MESSAGE_SWIPE_CONFIG = {

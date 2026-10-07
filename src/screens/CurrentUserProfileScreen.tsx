@@ -92,6 +92,8 @@ export default function CurrentUserProfileScreen() {
     <ScreenContainer title="" isBlockedBack={false}>
       <View style={styles.content}>
         <Avatar
+          currentUser
+          userId={profile?.id}
           url={profile?.avatarUrl}
           fullName={fullName}
           size={AVATAR_SIZES.PROFILE}

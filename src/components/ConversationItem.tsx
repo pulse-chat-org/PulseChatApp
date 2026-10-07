@@ -33,7 +33,12 @@ function ConversationItem({ conversation, onPress }: ConversationItemProps) {
 
   return (
     <Pressable style={styles.row} onPress={handlePress}>
-      <Avatar url={conversation.otherAvatarUrl} fullName={name} />
+      <Avatar
+        userId={conversation.otherUserId ?? undefined}
+        url={conversation.otherAvatarUrl}
+        fullName={name}
+        online={conversation.otherUserOnline ?? false}
+      />
       <View style={styles.body}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.preview} numberOfLines={1}>

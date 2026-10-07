@@ -27,6 +27,7 @@ import { authenticated, guestSession } from './src/store/authSlice';
 import { useAppDispatch, useAppSelector } from './src/store/hooks';
 import { AUTH_LOGS, AUTH_STATUS, LOGOUT_REASON } from './src/constants/auth';
 import { REACT_QUERY_CONFIG } from './src/constants/reactQuery';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -102,15 +103,17 @@ function AppContent() {
       <SafeAreaProvider>
         <StatusBar barStyle="dark-content" />
         <QueryClientProvider client={queryClient}>
-          <FirebaseMessagingLifecycle enabled={Boolean(user)} />
-          <UserProfileLifecycle enabled={Boolean(user)} />
-          <Navigation
-            user={user}
-            onAuthSuccess={() => {
-              sessionExpiredHandledRef.current = false;
-              dispatch(authenticated({ loggedIn: true }));
-            }}
-          />
+          <BottomSheetModalProvider>
+            <FirebaseMessagingLifecycle enabled={Boolean(user)} />
+            <UserProfileLifecycle enabled={Boolean(user)} />
+            <Navigation
+              user={user}
+              onAuthSuccess={() => {
+                sessionExpiredHandledRef.current = false;
+                dispatch(authenticated({ loggedIn: true }));
+              }}
+            />
+          </BottomSheetModalProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

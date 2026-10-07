@@ -5,7 +5,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import find from 'lodash/find';
-import flatMap from 'lodash/flatMap';
 import {
   createMessage,
   deleteMessage,
@@ -19,9 +18,15 @@ import {
   MESSAGE_TYPES,
 } from '../../constants/messages';
 import { queryKeys } from '../../constants/queryKeys';
+import { synchronizeConversation } from '../../services/conversationSync';
+import { FIREBASE_MESSAGING_LOGS } from '../../constants/firebaseMessaging';
+import { REACT_QUERY_CONFIG } from '../../constants/reactQuery';
+import {
+  prependHistoryMessage,
+  updateHistoryMessages,
+} from '../../services/messageHistoryCache';
 import type { MessageCreateRequest } from '../../types/request';
 import type {
-  ConversationResponse,
   MessagePageResponse,
   MessageResponse,
 } from '../../types/response';
@@ -74,32 +79,26 @@ function updateCachedMessage(
       if (!current) return current;
 
       let messageFound = false;
-      const pages = current.pages.map(page => ({
-        ...page,
-        items: page.items.map(message => {
-          if (
-            !isSameCachedMessage(
-              message,
-              updatedMessage,
-              options.optimisticClientMessageId,
-            )
-          ) {
-            return message;
-          }
+      const updated = updateHistoryMessages(current, message => {
+        if (
+          !isSameCachedMessage(
+            message,
+            updatedMessage,
+            options.optimisticClientMessageId,
+          )
+        ) {
+          return message;
+        }
 
-          messageFound = true;
-          return mergeTransferStatus(message, updatedMessage);
-        }),
-      }));
+        messageFound = true;
+        return mergeTransferStatus(message, updatedMessage);
+      });
 
-      if (options.prependIfMissing && !messageFound && pages[0]) {
-        pages[0] = {
-          ...pages[0],
-          items: [updatedMessage, ...pages[0].items],
-        };
+      if (options.prependIfMissing && !messageFound && updated.pages[0]) {
+        return prependHistoryMessage(updated, updatedMessage);
       }
 
-      return { ...current, pages };
+      return updated;
     },
   );
 }
@@ -160,20 +159,13 @@ export function useSendMessageMutation(conversationId?: string) {
         current => {
           if (!current) {
             return {
-              pageParams: [undefined],
+              pageParams: [{}],
               pages: [
                 { items: [optimistic], nextCursor: null, hasMore: false },
               ],
             };
           }
-          return {
-            ...current,
-            pages: current.pages.map((page, index) =>
-              index === 0
-                ? { ...page, items: [optimistic, ...page.items] }
-                : page,
-            ),
-          };
+          return prependHistoryMessage(current, optimistic);
         },
       );
     },
@@ -230,55 +222,53 @@ export function useMarkConversationReadMutation() {
 
   return useMutation({
     mutationFn: markConversationRead,
-    onSuccess: (_response, request) => {
+    onSuccess: async (_response, request) => {
       queryClient.setQueryData<InfiniteData<MessagePageResponse>>(
         queryKeys.messages(request.conversationId),
         current => {
           if (!current) return current;
 
-          const targetMessage = find(flatMap(current.pages, 'items'), {
+          const targetPage = find(current.pages, page =>
+            page.items.some(message => message.id === request.messageId),
+          );
+          const targetMessage = find(targetPage?.items, {
             id: request.messageId,
           });
           if (!targetMessage) return current;
 
-          return {
-            ...current,
-            pages: current.pages.map(page => ({
-              ...page,
-              items: page.items.map(message => {
-                if (
-                  message.sentByCurrentUser ||
-                  message.recipientTransferStatus ===
-                    MESSAGE_TRANSFER_STATUS.READ
-                ) {
-                  return message;
+          return updateHistoryMessages(current, message => {
+            if (
+              message.sentByCurrentUser ||
+              message.recipientTransferStatus === MESSAGE_TRANSFER_STATUS.READ
+            ) {
+              return message;
+            }
+
+            const isBeforeTarget =
+              message.createdAt < targetMessage.createdAt ||
+              (message.createdAt === targetMessage.createdAt &&
+                message.id <= targetMessage.id);
+
+            return isBeforeTarget
+              ? {
+                  ...message,
+                  recipientTransferStatus: MESSAGE_TRANSFER_STATUS.READ,
                 }
-
-                const isBeforeTarget =
-                  message.createdAt < targetMessage.createdAt ||
-                  (message.createdAt === targetMessage.createdAt &&
-                    message.id <= targetMessage.id);
-
-                return isBeforeTarget
-                  ? {
-                      ...message,
-                      recipientTransferStatus: MESSAGE_TRANSFER_STATUS.READ,
-                    }
-                  : message;
-              }),
-            })),
-          };
+              : message;
+          });
         },
       );
-      queryClient.setQueryData<ConversationResponse[]>(
-        queryKeys.conversations,
-        current =>
-          current?.map(conversation =>
-            conversation.id === request.conversationId
-              ? { ...conversation, unreadCount: 0 }
-              : conversation,
-          ),
-      );
+      if (queryClient.getQueryData(queryKeys.conversations)) {
+        try {
+          await synchronizeConversation(queryClient, request.conversationId);
+        } catch (error) {
+          console.warn(FIREBASE_MESSAGING_LOGS.REALTIME_SYNC_FAILED, error);
+          await queryClient.invalidateQueries({
+            queryKey: queryKeys.conversations,
+            refetchType: REACT_QUERY_CONFIG.MARK_STALE_REFETCH_TYPE,
+          });
+        }
+      }
     },
   });
 }

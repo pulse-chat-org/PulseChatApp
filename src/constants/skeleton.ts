@@ -3,6 +3,7 @@ export const SKELETON_CONFIG = {
   MAX_OPACITY: 1,
   PULSE_DURATION_MS: 700,
   LIST_ITEM_COUNT: 6,
+  MESSAGE_INCOMING_COUNT: 2,
 } as const;
 
 export const SKELETON_DIMENSIONS = {
@@ -17,5 +18,5 @@ export const SKELETON_DIMENSIONS = {
   CHAT_HEADER_NAME_HEIGHT: 18,
   MESSAGE_HEIGHT: 40,
   MESSAGE_RADIUS: 8,
-  MESSAGE_WIDTHS: ['56%', '72%', '44%', '64%', '52%', '76%', '48%'],
+  MESSAGE_WIDTHS: ['56%', '72%', '44%', '64%', '52%'],
 } as const;

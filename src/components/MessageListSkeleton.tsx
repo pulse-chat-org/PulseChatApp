@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SKELETON_DIMENSIONS } from '../constants/skeleton';
+import { SKELETON_CONFIG, SKELETON_DIMENSIONS } from '../constants/skeleton';
 import Skeleton, { SkeletonGroup } from './Skeleton';
 
 export default function MessageListSkeleton() {
@@ -9,7 +9,11 @@ export default function MessageListSkeleton() {
       {SKELETON_DIMENSIONS.MESSAGE_WIDTHS.map((width, index) => (
         <View
           key={`${index}-${width}`}
-          style={index % 2 === 0 ? styles.outgoing : styles.incoming}
+          style={
+            index < SKELETON_CONFIG.MESSAGE_INCOMING_COUNT
+              ? styles.incoming
+              : styles.outgoing
+          }
         >
           <Skeleton
             width={width}

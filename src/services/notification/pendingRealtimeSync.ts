@@ -1,6 +1,7 @@
 import uniq from 'lodash/uniq';
 import type { QueryClient } from '@tanstack/react-query';
-import { flushPendingMessageQueries } from './messageQuerySync';
+import { queryKeys } from '../../constants/queryKeys';
+import { REACT_QUERY_CONFIG } from '../../constants/reactQuery';
 import {
   APP_ASYNC_STORAGE,
   readAppAsyncStorage,
@@ -43,7 +44,11 @@ export async function synchronizePendingRealtimeQueries(
 
   await Promise.all(
     pendingConversationIds.map(conversationId =>
-      flushPendingMessageQueries(queryClient, conversationId),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.messages(conversationId),
+        exact: true,
+        refetchType: REACT_QUERY_CONFIG.MARK_STALE_REFETCH_TYPE,
+      }),
     ),
   );
 

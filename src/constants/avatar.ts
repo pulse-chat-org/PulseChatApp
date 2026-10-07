@@ -17,3 +17,31 @@ export const AVATAR_SIZES = {
 } as const;
 
 export const AVATAR_TEXT_SIZE_RATIO = 0.375;
+
+export const AVATAR_SIGNING = {
+  EXPIRES_PARAM: 'Expires',
+  POLICY_PARAM: 'Policy',
+  KEY_ID_PARAM: 'Key-Pair-Id',
+  EXPIRY_POLICY_FIELD: 'AWS:EpochTime',
+  MILLISECONDS_PER_SECOND: 1000,
+  REFRESH_EARLY_MS: 30_000,
+  RETRY_COOLDOWN_MS: 60_000,
+  MAX_TIMER_MS: 2_147_483_647,
+} as const;
+
+export const AVATAR_THUMBNAILS = {
+  PATH: '/users/avatar/v2/',
+  SMALL_SIZE: 160,
+  PROFILE_SIZE: 320,
+  SMALL_SUFFIX: '.small.png',
+  PROFILE_SUFFIX: '.profile.png',
+} as const;
+
+export const AVATAR_PRESENCE = {
+  SIZE_RATIO: 0.25,
+  MIN_SIZE: 6,
+  MAX_SIZE: 16,
+  BORDER_RATIO: 0.125,
+  MIN_BORDER_WIDTH: 1,
+  MAX_BORDER_WIDTH: 2,
+} as const;

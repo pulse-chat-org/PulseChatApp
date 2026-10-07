@@ -19,9 +19,9 @@ export function useAppStateRefetch(enabled: boolean): void {
 
     const pendingSync = (async () => {
       await catchUpDeliveries();
+      await synchronizePendingRealtimeQueries(queryClient);
 
       await Promise.all([
-        synchronizePendingRealtimeQueries(queryClient),
         queryClient.invalidateQueries({
           queryKey: queryKeys.conversations,
           refetchType: REACT_QUERY_CONFIG.REALTIME_REFETCH_TYPE,

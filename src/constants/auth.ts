@@ -32,3 +32,5 @@ export const JWT_CONFIG = {
   BASE64_PADDING: '=',
   MILLISECONDS_PER_SECOND: 1000,
 } as const;
+export const AUTH_REFRESH_REJECTED_STATUS = [400, 401, 403] as const;
+export const AUTH_REFRESH_ERROR = 'Unable to refresh session. Please retry.';

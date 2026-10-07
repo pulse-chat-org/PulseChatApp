@@ -2,7 +2,7 @@ import { BACKEND_URL } from '../config';
 import { API_ENDPOINTS } from '../constants/apiEndpoints';
 import { CONTENT_TYPES, HTTP_HEADERS, HTTP_METHODS } from '../constants/http';
 import { API_ERRORS } from '../constants/apiErrors';
-import { MESSAGE_PAGE_SIZE } from '../constants/messages';
+import { MESSAGE_HISTORY, MESSAGE_PAGE_SIZE } from '../constants/messages';
 import type { MessageCreateRequest } from '../types/request';
 import type { MessagePageResponse, MessageResponse } from '../types/response';
 import { authenticatedFetch, parseJsonResponse } from './client';
@@ -10,14 +10,19 @@ import { authenticatedFetch, parseJsonResponse } from './client';
 export async function getMessages({
   conversationId,
   cursor,
+  newer,
   signal,
 }: {
   conversationId: string;
   cursor?: string;
+  newer?: boolean;
   signal?: AbortSignal;
 }): Promise<MessagePageResponse> {
-  const query = new URLSearchParams({ size: MESSAGE_PAGE_SIZE });
-  if (cursor) query.set('cursor', cursor);
+  const query = new URLSearchParams({
+    [MESSAGE_HISTORY.SIZE_PARAM]: MESSAGE_PAGE_SIZE,
+  });
+  if (cursor) query.set(MESSAGE_HISTORY.CURSOR_PARAM, cursor);
+  if (newer) query.set(MESSAGE_HISTORY.NEWER_PARAM, String(newer));
   const response = await authenticatedFetch(
     `${BACKEND_URL}${API_ENDPOINTS.CONVERSATIONS}/${conversationId}/messages?${query}`,
     { signal },

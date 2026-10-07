@@ -45,3 +45,18 @@ export async function unregisterDevice(deviceId: string): Promise<void> {
     throw new Error(`${API_ERRORS.DEVICE_UNREGISTER}: ${response.status}`);
   }
 }
+
+export async function updateDevicePresence(
+  appInstanceId: string,
+): Promise<void> {
+  const response = await authenticatedFetch(
+    `${BACKEND_URL}${API_ENDPOINTS.DEVICES}/${encodeURIComponent(
+      appInstanceId,
+    )}/presence`,
+    { method: HTTP_METHODS.POST },
+  );
+
+  if (!response.ok) {
+    throw new Error(`${API_ERRORS.DEVICE_PRESENCE}: ${response.status}`);
+  }
+}

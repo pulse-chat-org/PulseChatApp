@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet, Pressable } from 'react-native';
 import { SendHorizontal, X } from 'lucide-react-native';
 import { useForm, Controller } from 'react-hook-form';
 import type { ChatFormValues } from '../types/form';
@@ -16,7 +8,6 @@ import { colors } from '../theme';
 import { useChatReply } from '../contexts/ChatReplyContext';
 import { CHAT_FORM } from '../constants/forms';
 import { ACCESSIBILITY_LABELS, UI_TEXT } from '../constants/uiText';
-import { PLATFORMS } from '../constants/platform';
 
 type ChatInputProps = {
   onSend: (text: string) => void;
@@ -52,72 +43,67 @@ export default function ChatInput({ onSend, onEdit }: ChatInputProps) {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === PLATFORMS.IOS ? 'padding' : undefined}
-      keyboardVerticalOffset={0}
-    >
-      <View style={styles.wrapper}>
-        {(replyingToMessage || editingMessage) && (
-          <View style={styles.replyPreview}>
-            <View style={styles.replyAccent} />
-            <View style={styles.replyContent}>
-              <Text style={styles.replyLabel}>
-                {editingMessage
-                  ? UI_TEXT.EDITING_MESSAGE
-                  : replyingToMessage?.sentByCurrentUser
-                  ? UI_TEXT.REPLY_TO_SELF
-                  : UI_TEXT.REPLY_TO_MESSAGE}
-              </Text>
-              <Text
-                numberOfLines={2}
-                ellipsizeMode="tail"
-                style={styles.replyText}
-              >
-                {editingMessage?.content ?? replyingToMessage?.content}
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                editingMessage
-                  ? ACCESSIBILITY_LABELS.CANCEL_EDIT
-                  : ACCESSIBILITY_LABELS.CANCEL_REPLY
-              }
-              hitSlop={10}
-              onPress={editingMessage ? clearEditMessage : clearReplyMessage}
-              style={styles.closeButton}
+    <View style={styles.wrapper}>
+      {(replyingToMessage || editingMessage) && (
+        <View style={styles.replyPreview}>
+          <View style={styles.replyAccent} />
+          <View style={styles.replyContent}>
+            <Text style={styles.replyLabel}>
+              {editingMessage
+                ? UI_TEXT.EDITING_MESSAGE
+                : replyingToMessage?.sentByCurrentUser
+                ? UI_TEXT.REPLY_TO_SELF
+                : UI_TEXT.REPLY_TO_MESSAGE}
+            </Text>
+            <Text
+              numberOfLines={2}
+              ellipsizeMode="tail"
+              style={styles.replyText}
             >
-              <X color={colors.text} size={20} />
-            </Pressable>
+              {editingMessage?.content ?? replyingToMessage?.content}
+            </Text>
           </View>
-        )}
-        <View style={styles.container}>
-          <Controller
-            control={control}
-            name="message"
-            render={({ field: { onChange, value } }) => (
-              <TextInput
-                style={styles.input}
-                value={value}
-                onChangeText={onChange}
-                placeholder={CHAT_FORM.PLACEHOLDER}
-                placeholderTextColor={colors.textMuted}
-                multiline
-              />
-            )}
-          />
-          <AppButton
-            title={UI_TEXT.SEND}
-            icon={SendHorizontal}
-            compact
-            style={styles.sendButton}
-            onPress={() => handleSubmit(submit)()}
-            accessibilityLabel={ACCESSIBILITY_LABELS.SEND_MESSAGE}
-            disabled={!isDirty}
-          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              editingMessage
+                ? ACCESSIBILITY_LABELS.CANCEL_EDIT
+                : ACCESSIBILITY_LABELS.CANCEL_REPLY
+            }
+            hitSlop={10}
+            onPress={editingMessage ? clearEditMessage : clearReplyMessage}
+            style={styles.closeButton}
+          >
+            <X color={colors.text} size={20} />
+          </Pressable>
         </View>
+      )}
+      <View style={styles.container}>
+        <Controller
+          control={control}
+          name="message"
+          render={({ field: { onChange, value } }) => (
+            <TextInput
+              style={styles.input}
+              value={value}
+              onChangeText={onChange}
+              placeholder={CHAT_FORM.PLACEHOLDER}
+              placeholderTextColor={colors.textMuted}
+              multiline
+            />
+          )}
+        />
+        <AppButton
+          title={UI_TEXT.SEND}
+          icon={SendHorizontal}
+          compact
+          style={styles.sendButton}
+          onPress={() => handleSubmit(submit)()}
+          accessibilityLabel={ACCESSIBILITY_LABELS.SEND_MESSAGE}
+          disabled={!isDirty}
+        />
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

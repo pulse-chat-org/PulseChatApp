@@ -4,6 +4,7 @@ import { useForegroundMessaging } from '../hooks/useForegroundMessaging';
 import { useNotificationNavigation } from '../hooks/useNotificationNavigation';
 import { useNotificationDeviceRegistration } from '../hooks/useNotificationDeviceRegistration';
 import { useNetworkStateSync } from '../hooks/useNetworkStateSync';
+import { usePresenceHeartbeat } from '../hooks/usePresenceHeartbeat';
 
 type FirebaseMessagingLifecycleProps = {
   enabled: boolean;
@@ -18,6 +19,7 @@ export default function FirebaseMessagingLifecycle({
   useAppStateRefetch(enabled);
   useNetworkStateSync(enabled);
   useNotificationNavigation(enabled);
+  usePresenceHeartbeat(enabled);
 
   return null;
 }

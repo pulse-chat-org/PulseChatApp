@@ -13,11 +13,17 @@ import {
   MESSAGE_TRANSFER_STATUS,
 } from '../../constants/messages';
 import type {
-  ConversationResponse,
   MessagePageResponse,
   MessageResponse,
 } from '../../types/response';
 import type { MessageNotificationData } from '../../types/notification';
+import {
+  findConversation,
+  updateConversation,
+  type ConversationListData,
+} from '../conversationQueryCache';
+import { synchronizeConversation } from '../conversationSync';
+import { prependHistoryMessage } from '../messageHistoryCache';
 
 type MessageQuerySyncScope = {
   conversations: boolean;
@@ -67,14 +73,15 @@ function getTransferFallbackScope(
   const messagePages = queryClient.getQueryData<
     InfiniteData<MessagePageResponse>
   >(queryKeys.messages(event.conversationId))?.pages;
-  const conversations = queryClient.getQueryData<ConversationResponse[]>(
+  const conversations = queryClient.getQueryData<ConversationListData>(
     queryKeys.conversations,
   );
   const messages = messagePages ? flatMap(messagePages, 'items') : undefined;
   const cachedMessage = find(messages, { id: event.messageId });
-  const conversationLastMessage = find(conversations, {
-    id: event.conversationId,
-  })?.lastMessage;
+  const conversationLastMessage = findConversation(
+    conversations,
+    event.conversationId,
+  )?.lastMessage;
   const scope = {
     messages:
       Boolean(messagePages) &&
@@ -96,9 +103,9 @@ function getContentFallbackScope(
   messagesCacheExists: boolean,
   conversationsCacheExists: boolean,
 ): MessageQuerySyncScope {
-  const conversation = find(
-    queryClient.getQueryData<ConversationResponse[]>(queryKeys.conversations),
-    { id: event.conversationId },
+  const conversation = findConversation(
+    queryClient.getQueryData<ConversationListData>(queryKeys.conversations),
+    event.conversationId,
   );
 
   return {
@@ -210,12 +217,7 @@ function patchMessagesCache(
         snapshot &&
         event.eventType === MESSAGE_EVENT_TYPES.CREATED
       ) {
-        return {
-          ...current,
-          pages: current.pages.map((page, index) =>
-            index === 0 ? { ...page, items: [snapshot, ...page.items] } : page,
-          ),
-        };
+        return prependHistoryMessage(current, snapshot);
       }
 
       if (pageIndex < 0) return current;
@@ -243,36 +245,27 @@ function patchConversationsCache(
   event: MessageNotificationData,
   snapshot: MessageResponse | null,
 ): void {
-  queryClient.setQueryData<ConversationResponse[]>(
+  queryClient.setQueryData<ConversationListData>(
     queryKeys.conversations,
-    current => {
-      if (!current) return current;
+    current =>
+      updateConversation(current, event.conversationId, conversation => {
+        let lastMessage = conversation.lastMessage;
+        if (lastMessage?.id === event.messageId) {
+          lastMessage = updateMessageFromEvent(lastMessage, event, snapshot);
+        }
 
-      const conversationIndex = findIndex(current, {
-        id: event.conversationId,
-      });
-      if (conversationIndex < 0) return current;
+        if (lastMessage === conversation.lastMessage) {
+          return conversation;
+        }
 
-      const conversation = current[conversationIndex];
-      let lastMessage = conversation.lastMessage;
-      if (lastMessage?.id === event.messageId) {
-        lastMessage = updateMessageFromEvent(lastMessage, event, snapshot);
-      }
+        const updatedConversation = {
+          ...conversation,
+          lastMessage,
+          lastMessageAt: conversation.lastMessageAt,
+        };
 
-      if (lastMessage === conversation.lastMessage) {
-        return current;
-      }
-
-      const updatedConversation = {
-        ...conversation,
-        lastMessage,
-        lastMessageAt: conversation.lastMessageAt,
-      };
-
-      return current.map((item, index) =>
-        index === conversationIndex ? updatedConversation : item,
-      );
-    },
+        return updatedConversation;
+      }),
   );
 }
 
@@ -297,6 +290,22 @@ export function syncMessageCachesFromEvent(
   }
 
   if (isContentEvent(event) && !snapshot) {
+    if (event.eventType === MESSAGE_EVENT_TYPES.CREATED) {
+      return Promise.all([
+        ...(conversationsCacheExists
+          ? [synchronizeConversation(queryClient, event.conversationId)]
+          : []),
+        ...(messagesCacheExists
+          ? [
+              flushPendingMessageQueries(
+                queryClient,
+                event.conversationId,
+                REALTIME_QUERY_SYNC_SCOPES.MESSAGES_ONLY,
+              ),
+            ]
+          : []),
+      ]).then(() => undefined);
+    }
     const contentFallbackScope = getContentFallbackScope(
       queryClient,
       event,
@@ -317,11 +326,7 @@ export function syncMessageCachesFromEvent(
 
   if (event.eventType === MESSAGE_EVENT_TYPES.CREATED) {
     return conversationsCacheExists
-      ? flushPendingMessageQueries(
-          queryClient,
-          event.conversationId,
-          REALTIME_QUERY_SYNC_SCOPES.CONVERSATIONS_ONLY,
-        )
+      ? synchronizeConversation(queryClient, event.conversationId)
       : Promise.resolve();
   }
 

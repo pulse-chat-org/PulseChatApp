@@ -1,8 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import uniqBy from 'lodash/uniqBy';
 import { getOrCreateDirectConversation } from '../../api/conversations';
 import { queryKeys } from '../../constants/queryKeys';
-import type { ConversationResponse } from '../../types/response';
+import {
+  findConversation,
+  updateConversation,
+  type ConversationListData,
+} from '../../services/conversationQueryCache';
 
 export function useOpenConversationMutation() {
   const queryClient = useQueryClient();
@@ -10,11 +13,23 @@ export function useOpenConversationMutation() {
   return useMutation({
     mutationFn: (contactId: string) => getOrCreateDirectConversation(contactId),
     onSuccess: conversation => {
-      queryClient.setQueryData<ConversationResponse[]>(
+      const cached = queryClient.getQueryData<ConversationListData>(
+        queryKeys.conversations,
+      );
+      if (!findConversation(cached, conversation.id)) {
+        return queryClient.invalidateQueries({
+          queryKey: queryKeys.conversations,
+          exact: true,
+        });
+      }
+      queryClient.setQueryData<ConversationListData>(
         queryKeys.conversations,
         current => {
-          const conversations = current ?? [];
-          return uniqBy([conversation, ...conversations], item => item.id);
+          return updateConversation(
+            current,
+            conversation.id,
+            () => conversation,
+          );
         },
       );
     },

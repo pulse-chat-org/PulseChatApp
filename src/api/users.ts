@@ -4,9 +4,27 @@ import { API_ERRORS } from '../constants/apiErrors';
 import type {
   PublicUserProfileResponse,
   UserProfileResponse,
+  UserPresenceResponse,
 } from '../types/response';
 import type { UserProfileUpdateRequest } from '../types/request/userProfile';
 import { authenticatedFetch, parseJsonResponse } from './client';
+import { PRESENCE_CONFIG } from '../constants/presence';
+
+export async function getUserPresence(
+  userIds: string[],
+  signal?: AbortSignal,
+): Promise<UserPresenceResponse[]> {
+  const response = await authenticatedFetch(
+    `${BACKEND_URL}${API_ENDPOINTS.USER_PRESENCE}?${
+      PRESENCE_CONFIG.USER_IDS_PARAM
+    }=${encodeURIComponent(userIds.join(','))}`,
+    { signal },
+  );
+  return parseJsonResponse<UserPresenceResponse[]>(
+    response,
+    API_ERRORS.USER_PROFILE_FETCH,
+  );
+}
 
 export async function getCurrentUserProfile(
   signal?: AbortSignal,

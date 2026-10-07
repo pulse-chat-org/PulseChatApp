@@ -63,13 +63,7 @@ export default function AppButton({
           : isDanger
           ? styles.danger
           : styles.secondary,
-        pressed &&
-          !isDisabled &&
-          (isPrimary
-            ? styles.primaryPressed
-            : isGhost || isDanger
-            ? styles.ghostPressed
-            : styles.secondaryPressed),
+        pressed && !isDisabled && styles.pressed,
         isDisabled && styles.disabled,
         style,
       ]}
@@ -136,16 +130,9 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     backgroundColor: colors.primary,
   },
-  primaryPressed: {
-    borderColor: colors.primaryPressed,
-    backgroundColor: colors.primaryPressed,
-  },
   secondary: {
     borderColor: colors.borderStrong,
     backgroundColor: colors.white,
-  },
-  secondaryPressed: {
-    backgroundColor: colors.neutralPressed,
   },
   ghost: {
     borderColor: 'transparent',
@@ -153,15 +140,15 @@ const styles = StyleSheet.create({
     shadowOpacity: 0,
     elevation: 0,
   },
-  ghostPressed: {
-    backgroundColor: colors.neutralPressed,
-  },
   danger: {
     borderColor: colors.inputBorder,
     backgroundColor: colors.white,
   },
   disabled: {
     opacity: 0.5,
+  },
+  pressed: {
+    opacity: 0.72,
   },
   text: {
     fontSize: 16,

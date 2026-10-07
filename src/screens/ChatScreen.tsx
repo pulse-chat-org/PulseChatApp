@@ -45,6 +45,7 @@ import { dismissMessageNotification } from '../services/notification/android/syn
 import { isSessionExpiredError } from '../api/errors';
 import Skeleton, { SkeletonGroup } from '../components/Skeleton';
 import { SKELETON_DIMENSIONS } from '../constants/skeleton';
+import { useUserProfileQuery } from '../hooks/queries/useUserQueries';
 
 type ChatScreenRouteProp = RouteProp<
   RootStackParamList,
@@ -92,6 +93,7 @@ export default function ChatScreen({ route }: ChatScreenProps) {
     notificationConversationQuery.data;
   const conversationId = conversation?.id ?? notificationConversationId;
   const targetUserId = contact?.contactUserId ?? conversation?.otherUserId;
+  const targetProfileQuery = useUserProfileQuery(targetUserId ?? undefined);
   const displayName =
     contact?.alias ||
     `${contact?.firstName ?? conversation?.otherFirstName ?? ''} ${
@@ -99,7 +101,15 @@ export default function ChatScreen({ route }: ChatScreenProps) {
     }`.trim() ||
     conversation?.otherUsername ||
     UI_TEXT.APP_NAME;
-  const targetAvatarUrl = contact?.avatarUrl ?? conversation?.otherAvatarUrl;
+  const targetAvatarUrl =
+    targetProfileQuery.data?.avatarUrl ??
+    contact?.avatarUrl ??
+    conversation?.otherAvatarUrl;
+  const targetOnline =
+    targetProfileQuery.data?.online ??
+    contact?.online ??
+    conversation?.otherUserOnline ??
+    false;
   const isConversationDetailsLoading =
     (!initialConversation &&
       Boolean(contact?.id) &&
@@ -113,9 +123,10 @@ export default function ChatScreen({ route }: ChatScreenProps) {
   const deleteMessageMutation = useDeleteMessageMutation(conversationId);
   const { mutateAsync: markRead } = useMarkConversationReadMutation();
 
+  const messagePages = messagesQuery.data?.pages;
   const messages = useMemo(
-    () => messagesQuery.data?.pages.flatMap(page => page.items) ?? [],
-    [messagesQuery.data],
+    () => messagePages?.flatMap(page => page.items) ?? [],
+    [messagePages],
   );
 
   const flushPendingReads = useCallback(async () => {
@@ -184,6 +195,8 @@ export default function ChatScreen({ route }: ChatScreenProps) {
     async (text: string) => {
       if (!conversationId || !text.trim()) return;
       try {
+        if (messagesQuery.hasPreviousPage || !messagesQuery.atLatest)
+          await messagesQuery.jumpToLatest();
         await sendMessageMutation.mutateAsync({
           clientMessageId: createClientMessageId(),
           content: text.trim(),
@@ -199,7 +212,7 @@ export default function ChatScreen({ route }: ChatScreenProps) {
         );
       }
     },
-    [conversationId, replyingToMessage?.id, sendMessageMutation],
+    [conversationId, replyingToMessage?.id, sendMessageMutation, messagesQuery],
   );
 
   const handleEdit = useCallback(
@@ -295,9 +308,11 @@ export default function ChatScreen({ route }: ChatScreenProps) {
             </SkeletonGroup>
           ) : (
             <Avatar
+              userId={targetUserId ?? undefined}
               url={targetAvatarUrl}
               fullName={displayName}
               size={AVATAR_SIZES.MINI}
+              online={targetOnline}
             />
           )
         }
@@ -317,16 +332,28 @@ export default function ChatScreen({ route }: ChatScreenProps) {
           messages={messages}
           targetFullName={displayName}
           targetAvatarUrl={targetAvatarUrl}
+          targetUserId={targetUserId ?? undefined}
+          targetOnline={targetOnline}
           loading={
             isConversationDetailsLoading ||
             (Boolean(conversationId) && messagesQuery.isPending)
           }
           onLoadMore={() =>
             messagesQuery.hasNextPage &&
-            !messagesQuery.isFetchingNextPage &&
+            !messagesQuery.isFetching &&
             messagesQuery.fetchNextPage()
           }
           loadingMore={messagesQuery.isFetchingNextPage}
+          hasNewer={messagesQuery.hasPreviousPage}
+          loadingNewer={messagesQuery.isFetchingPreviousPage}
+          onLoadNewer={() =>
+            messagesQuery.hasPreviousPage &&
+            !messagesQuery.isFetching &&
+            messagesQuery.fetchPreviousPage()
+          }
+          onJumpToLatest={messagesQuery.jumpToLatest}
+          onLatestPositionChange={messagesQuery.setAtLatest}
+          historyAnchor={JSON.stringify(messagesQuery.data?.pageParams[0])}
           onVisibleMessagesChanged={handleVisibleMessagesChanged}
         />
         <ChatInput

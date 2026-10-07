@@ -1,15 +1,8 @@
 import React from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  ActivityIndicator,
-} from 'react-native';
+import { ScrollView, Text, ActivityIndicator } from 'react-native';
 import LoginForm from '../components/LoginForm';
 import ScreenContainer from '../components/ScreenContainer';
 import { UI_TEXT } from '../constants/uiText';
-import { PLATFORMS } from '../constants/platform';
 import { authScreenStyles as styles } from '../constants/styles/authScreenStyles';
 import { useLastUsername } from '../hooks/useLastUsername';
 
@@ -24,21 +17,14 @@ export default function LoginScreen({
 
   return (
     <ScreenContainer title="" isBlockedBack={false}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === PLATFORMS.IOS ? 'padding' : undefined}
+      <ScrollView
         style={styles.container}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
       >
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-        >
-          <Text style={styles.heading}>{UI_TEXT.LOGIN}</Text>
-          <LoginForm
-            onAuthSuccess={onAuthSuccess}
-            lastUsername={lastUsername}
-          />
-        </ScrollView>
-      </KeyboardAvoidingView>
+        <Text style={styles.heading}>{UI_TEXT.LOGIN}</Text>
+        <LoginForm onAuthSuccess={onAuthSuccess} lastUsername={lastUsername} />
+      </ScrollView>
     </ScreenContainer>
   );
 }

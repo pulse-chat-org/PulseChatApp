@@ -11,6 +11,22 @@ export const ALERT_MESSAGES = {
     title: 'Error',
     message: 'Failed to load contacts. Please login again.',
   },
+  CONTACT_RECOMMENDATIONS_LOAD_ERROR: {
+    title: 'Suggestions unavailable',
+    message: 'Could not load suggested friends.',
+  },
+  CONTACT_ADD_ERROR: {
+    title: 'Could not add friend',
+    message: 'Please try again.',
+  },
+  CONTACT_REMOVE_CONFIRMATION: {
+    title: 'Unfriend?',
+    message: 'This person will be removed from your friends.',
+  },
+  CONTACT_REMOVE_ERROR: {
+    title: 'Could not unfriend',
+    message: 'Please try again.',
+  },
   CONVERSATIONS_LOAD_ERROR: {
     title: 'Error',
     message: 'Failed to load conversations.',

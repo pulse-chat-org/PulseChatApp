@@ -18,6 +18,8 @@ type ChatMessageItemProps = {
   showReadAvatar: boolean;
   targetFullName: string;
   targetAvatarUrl?: string | null;
+  targetUserId?: string;
+  targetOnline: boolean;
 };
 
 function ChatMessageItem({
@@ -26,6 +28,8 @@ function ChatMessageItem({
   showReadAvatar,
   targetFullName,
   targetAvatarUrl,
+  targetUserId,
+  targetOnline,
 }: ChatMessageItemProps) {
   const { selectReplyMessage, selectEditMessage, deleteMessage } =
     useChatReply();
@@ -123,9 +127,11 @@ function ChatMessageItem({
       {showReadAvatar && (
         <View style={styles.readReceipt}>
           <Avatar
+            userId={targetUserId}
             url={targetAvatarUrl}
             fullName={targetFullName}
             size={AVATAR_SIZES.READ_RECEIPT}
+            online={targetOnline}
           />
         </View>
       )}

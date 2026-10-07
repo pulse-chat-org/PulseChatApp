@@ -1,4 +1,6 @@
 import { NativeModules } from 'react-native';
+import { AVATAR_THUMBNAILS } from '../../../constants/avatar';
+import { getAvatarThumbnailUrl } from '../../../utils/avatarUrl';
 import { ANDROID_CONVERSATION_NOTIFICATIONS } from '../../../constants/notifications';
 import type { AndroidNotificationHistoryMessage } from '../../../types/storage';
 
@@ -29,7 +31,9 @@ export function displayConversationNotification(
     notificationId,
     conversationId,
     senderName,
-    senderAvatarUrl,
+    senderAvatarUrl
+      ? getAvatarThumbnailUrl(senderAvatarUrl, AVATAR_THUMBNAILS.PROFILE_SIZE)
+      : null,
     messages,
   );
 }

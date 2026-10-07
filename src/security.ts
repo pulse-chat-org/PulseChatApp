@@ -2,7 +2,12 @@ import * as Keychain from 'react-native-keychain';
 import { storeIdToken } from './config';
 import { BACKEND_URL } from './config';
 import { API_ENDPOINTS } from './constants/apiEndpoints';
-import { AUTH_SCHEME, AUTH_STORAGE, JWT_CONFIG } from './constants/auth';
+import {
+  AUTH_REFRESH_REJECTED_STATUS,
+  AUTH_SCHEME,
+  AUTH_STORAGE,
+  JWT_CONFIG,
+} from './constants/auth';
 import { CONTENT_TYPES, HTTP_HEADERS, HTTP_METHODS } from './constants/http';
 import {
   clearStoredDeviceId,
@@ -14,6 +19,25 @@ type AuthTokens = {
   idToken?: string;
   refreshToken?: string;
 };
+
+let cachedTokens: AuthTokens | null | undefined;
+let loadingTokens: Promise<AuthTokens | null> | null = null;
+let storageRevision = 0;
+let sessionVersion = 0;
+let storageOperation: Promise<void> = Promise.resolve();
+
+export function getTokenSessionVersion(): number {
+  return sessionVersion;
+}
+
+function serializeTokenStorage<T>(operation: () => Promise<T>): Promise<T> {
+  const result = storageOperation.then(operation);
+  storageOperation = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
+}
 
 type FirebaseIdTokenPayload = {
   exp?: number;
@@ -71,30 +95,75 @@ export async function hasExpiredSessionMarker(): Promise<boolean> {
   );
 }
 
-export async function saveTokens(idToken?: string, refreshToken?: string) {
+export async function saveTokens(
+  idToken?: string,
+  refreshToken?: string,
+  expectedSessionVersion?: number,
+): Promise<boolean> {
+  if (
+    expectedSessionVersion !== undefined &&
+    expectedSessionVersion !== sessionVersion
+  )
+    return false;
+  if (expectedSessionVersion === undefined) sessionVersion += 1;
+  const revision = ++storageRevision;
   const payload = JSON.stringify({ idToken, refreshToken });
-  await Keychain.setGenericPassword(AUTH_STORAGE.USERNAME, payload, {
-    service: AUTH_STORAGE.SERVICE,
-  });
-  await clearExpiredSessionMarker();
-  if (idToken) storeIdToken(idToken);
-}
-
-export async function readTokens(): Promise<AuthTokens | null> {
-  try {
-    const creds = await Keychain.getGenericPassword({
+  await serializeTokenStorage(async () => {
+    await Keychain.setGenericPassword(AUTH_STORAGE.USERNAME, payload, {
       service: AUTH_STORAGE.SERVICE,
     });
-    if (!creds) return null;
-    return JSON.parse(creds.password || '{}') as AuthTokens;
-  } catch {
-    return null;
-  }
+    await clearExpiredSessionMarker();
+  });
+  if (revision !== storageRevision) return false;
+  cachedTokens = { idToken, refreshToken };
+  storeIdToken(idToken);
+  return true;
+}
+
+export function readTokens(): Promise<AuthTokens | null> {
+  if (cachedTokens !== undefined) return Promise.resolve(cachedTokens);
+  if (loadingTokens) return loadingTokens;
+  const revision = storageRevision;
+  let readSucceeded = false;
+  const loading = serializeTokenStorage(async () => {
+    try {
+      const creds = await Keychain.getGenericPassword({
+        service: AUTH_STORAGE.SERVICE,
+      });
+      const tokens = creds
+        ? (JSON.parse(creds.password || '{}') as AuthTokens)
+        : null;
+      readSucceeded = true;
+      return tokens;
+    } catch {
+      return null;
+    }
+  })
+    .then(tokens => {
+      if (revision === storageRevision) {
+        if (readSucceeded) cachedTokens = tokens;
+        return tokens;
+      }
+      if (loadingTokens === loading) loadingTokens = null;
+      return storageOperation.then(() => readTokens());
+    })
+    .finally(() => {
+      if (loadingTokens === loading) loadingTokens = null;
+    });
+  loadingTokens = loading;
+  return loading;
 }
 
 export async function clearTokens() {
+  sessionVersion += 1;
+  storageRevision += 1;
+  cachedTokens = null;
+  loadingTokens = null;
+  storeIdToken();
   try {
-    await Keychain.resetGenericPassword({ service: AUTH_STORAGE.SERVICE });
+    await serializeTokenStorage(() =>
+      Keychain.resetGenericPassword({ service: AUTH_STORAGE.SERVICE }),
+    );
   } finally {
     storeIdToken();
   }
@@ -109,6 +178,7 @@ export async function clearExpiredSession(): Promise<void> {
 }
 
 export async function restoreSession(): Promise<AuthTokens | null> {
+  const expectedVersion = sessionVersion;
   const tokens = await readTokens();
   if (!tokens) return null;
 
@@ -128,22 +198,25 @@ export async function restoreSession(): Promise<AuthTokens | null> {
         },
       );
       if (!res.ok) {
+        if (expectedVersion !== sessionVersion) return null;
+        if (!AUTH_REFRESH_REJECTED_STATUS.some(status => status === res.status))
+          return tokens;
         await clearTokens();
         return null;
       }
       const body = (await res.json()) as AuthTokens;
       const newIdToken = body.idToken;
-      const newRefresh = body.refreshToken;
+      const newRefresh = body.refreshToken ?? tokens.refreshToken;
       if (!newIdToken) {
-        await clearTokens();
-        return null;
+        if (expectedVersion !== sessionVersion) return null;
+        return tokens;
       }
-      await saveTokens(newIdToken, newRefresh);
-      storeIdToken(newIdToken);
+      if (!(await saveTokens(newIdToken, newRefresh, expectedVersion)))
+        return null;
       return { idToken: newIdToken, refreshToken: newRefresh };
     } catch {
-      await clearTokens();
-      return null;
+      if (expectedVersion !== sessionVersion) return null;
+      return tokens;
     }
   }
 

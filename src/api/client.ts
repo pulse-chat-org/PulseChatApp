@@ -1,5 +1,5 @@
 import { authFetch, BACKEND_URL, storeIdToken } from '../config';
-import { readTokens, saveTokens } from '../security';
+import { getTokenSessionVersion, readTokens, saveTokens } from '../security';
 import { notifySessionExpired } from '../services/sessionExpiry';
 import { API_ENDPOINTS } from '../constants/apiEndpoints';
 import {
@@ -10,8 +10,13 @@ import {
 } from '../constants/http';
 import type { AuthRefreshResponse } from '../types/response';
 import { SessionExpiredError } from './errors';
+import {
+  AUTH_REFRESH_ERROR,
+  AUTH_REFRESH_REJECTED_STATUS,
+} from '../constants/auth';
 
 let refreshTokensPromise: Promise<string | null> | null = null;
+let refreshSessionVersion: number | undefined;
 
 function expireSession(): never {
   notifySessionExpired();
@@ -19,7 +24,8 @@ function expireSession(): never {
 }
 
 function refreshStoredTokens(): Promise<string | null> {
-  if (refreshTokensPromise) {
+  const expectedVersion = getTokenSessionVersion();
+  if (refreshTokensPromise && refreshSessionVersion === expectedVersion) {
     return refreshTokensPromise;
   }
 
@@ -40,30 +46,34 @@ function refreshStoredTokens(): Promise<string | null> {
     );
 
     if (!response.ok) {
-      return null;
+      if (
+        AUTH_REFRESH_REJECTED_STATUS.some(status => status === response.status)
+      )
+        return null;
+      throw new Error(AUTH_REFRESH_ERROR);
     }
 
     const refreshedTokens = (await response.json()) as AuthRefreshResponse;
 
     if (!refreshedTokens.idToken) {
-      return null;
+      throw new Error(AUTH_REFRESH_ERROR);
     }
 
-    await saveTokens(
+    const saved = await saveTokens(
       refreshedTokens.idToken,
       refreshedTokens.refreshToken ?? tokens.refreshToken,
+      expectedVersion,
     );
 
-    return refreshedTokens.idToken;
-  })()
-    .catch(() => null)
-    .finally(() => {
-      if (refreshTokensPromise === refreshRequest) {
-        refreshTokensPromise = null;
-      }
-    });
+    return saved ? refreshedTokens.idToken : null;
+  })().finally(() => {
+    if (refreshTokensPromise === refreshRequest) {
+      refreshTokensPromise = null;
+    }
+  });
 
   refreshTokensPromise = refreshRequest;
+  refreshSessionVersion = expectedVersion;
 
   return refreshRequest;
 }
@@ -72,21 +82,31 @@ export async function authenticatedFetch(
   input: RequestInfo,
   init?: RequestInit,
 ): Promise<Response> {
+  const expectedVersion = getTokenSessionVersion();
+  const assertCurrentSession = () => {
+    if (expectedVersion !== getTokenSessionVersion())
+      throw new SessionExpiredError();
+  };
   const tokens = await readTokens();
+  assertCurrentSession();
   let idToken = tokens?.idToken;
 
   if (!idToken) {
-    idToken = (await refreshStoredTokens()) ?? expireSession();
+    const refreshed = await refreshStoredTokens();
+    assertCurrentSession();
+    idToken = refreshed ?? expireSession();
   }
 
   storeIdToken(idToken);
   const response = await authFetch(input, init);
+  assertCurrentSession();
 
   if (response.status !== HTTP_STATUS.UNAUTHORIZED) {
     return response;
   }
 
   const refreshedIdToken = await refreshStoredTokens();
+  assertCurrentSession();
 
   if (!refreshedIdToken) {
     expireSession();
@@ -94,6 +114,7 @@ export async function authenticatedFetch(
 
   storeIdToken(refreshedIdToken);
   const retriedResponse = await authFetch(input, init);
+  assertCurrentSession();
 
   if (retriedResponse.status === HTTP_STATUS.UNAUTHORIZED) {
     expireSession();

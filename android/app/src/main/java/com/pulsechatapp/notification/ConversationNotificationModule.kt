@@ -16,6 +16,7 @@ import android.graphics.Paint
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
+import android.util.LruCache
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -31,6 +32,9 @@ class ConversationNotificationModule(
 ) : ReactContextBaseJavaModule(context) {
 
   private val executor = Executors.newSingleThreadExecutor()
+  private val avatarCache = object : LruCache<String, Bitmap>(AVATAR_CACHE_BYTES) {
+    override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+  }
 
   override fun getName(): String = MODULE_NAME
 
@@ -202,12 +206,26 @@ class ConversationNotificationModule(
     if (avatarUrl.isNullOrBlank()) {
       return null
     }
+    avatarCache.get(avatarUrl)?.let { return it }
 
     return runCatching {
       URL(avatarUrl).openConnection().run {
         connectTimeout = NETWORK_TIMEOUT_MS
         readTimeout = NETWORK_TIMEOUT_MS
-        getInputStream().use(BitmapFactory::decodeStream)
+        getInputStream().use { stream ->
+          val bytes = stream.readBytes()
+          val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+          BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+          if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@use null
+          var sample = 1
+          while (maxOf(bounds.outWidth, bounds.outHeight) / sample > AVATAR_PIXEL_SIZE) {
+            sample *= 2
+          }
+          val options = BitmapFactory.Options().apply { inSampleSize = sample }
+          BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.also {
+            avatarCache.put(avatarUrl, it)
+          }
+        }
       }
     }.getOrNull()
   }
@@ -241,6 +259,8 @@ class ConversationNotificationModule(
     const val SHORTCUT_PREFIX = "message-conversation:"
     const val CONVERSATION_DEEP_LINK_PREFIX = "pulsechat://conversation/"
     const val NETWORK_TIMEOUT_MS = 5_000
+    const val AVATAR_CACHE_BYTES = 2 * 1024 * 1024
+    const val AVATAR_PIXEL_SIZE = 320
     const val BADGE_CENTER_RATIO = 0.82f
     const val BADGE_RADIUS_RATIO = 0.2f
   }

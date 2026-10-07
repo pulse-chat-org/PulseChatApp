@@ -25,6 +25,8 @@ export type PublicUserProfileResponse = {
   firstName: string | null;
   lastName: string | null;
   avatarUrl: string | null;
+  online: boolean;
+  lastSeenAt: string | null;
 };
 
 export type MessageResponse = {
@@ -54,9 +56,22 @@ export type MessageTransferSummary = {
   readCount: number;
 };
 
-export type MessagePageResponse = {
-  items: MessageResponse[];
+export type CursorPageResponse<T> = {
+  previousCursor?: string | null;
+  hasPrevious?: boolean;
+  items: T[];
   nextCursor: string | null;
+  hasMore: boolean;
+};
+
+export type MessagePageResponse = CursorPageResponse<MessageResponse> & {
+  previousCursor?: string | null;
+  hasNewer?: boolean;
+};
+
+export type SearchPageResponse<T> = {
+  items: T[];
+  nextPage: number | null;
   hasMore: boolean;
 };
 
@@ -69,6 +84,8 @@ export type ConversationResponse = {
   otherFirstName: string | null;
   otherLastName: string | null;
   otherAvatarUrl: string | null;
+  otherUserOnline: boolean;
+  otherUserLastSeenAt: string | null;
   lastMessage: MessageResponse | null;
   unreadCount: number;
   lastMessageAt: string | null;
@@ -85,8 +102,24 @@ export type ContactResponse = {
   lastName: string;
   avatarUrl: string | null;
   alias: string | null;
+  online: boolean;
+  lastSeenAt: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type ContactRelationshipResponse = {
+  contact: ContactResponse | null;
+};
+
+export type ContactRecommendationResponse = {
+  userId: string;
+  username: string;
+  firstName: string | null;
+  lastName: string | null;
+  avatarUrl: string | null;
+  online: boolean;
+  lastSeenAt: string | null;
 };
 import type {
   CONVERSATION_TYPES,
@@ -94,3 +127,8 @@ import type {
   MESSAGE_STATUS,
   MESSAGE_TYPES,
 } from '../../constants/messages';
+export type UserPresenceResponse = {
+  userId: string;
+  online: boolean;
+  lastSeenAt: string | null;
+};

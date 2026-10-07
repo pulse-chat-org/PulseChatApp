@@ -13,4 +13,6 @@ export const colors = {
   inputBackground: '#F7F7F7',
   neutralPressed: 'rgba(55, 65, 81, 0.08)',
   error: '#DC2626',
+  online: '#22C55E',
+  offline: '#9CA3AF',
 } as const;

@@ -45,6 +45,14 @@ function syncMessageCachesWhileInFlight(
   );
 }
 
+function renderMessageNotification(
+  event: MessageNotificationData,
+): Promise<void> {
+  return updateAndroidMessageNotification(event).catch(error => {
+    console.warn(FIREBASE_MESSAGING_LOGS.REALTIME_SYNC_FAILED, error);
+  });
+}
+
 async function handleActiveMessageEvent(
   event: MessageNotificationData,
   queryClient: QueryClient,
@@ -65,7 +73,6 @@ export async function handleForegroundNotification(
     return;
   }
 
-  await updateAndroidMessageNotification(event);
   await handleActiveMessageEvent(event, queryClient);
 }
 
@@ -78,8 +85,8 @@ export async function handleBackgroundNotification(
     return null;
   }
 
-  await updateAndroidMessageNotification(event);
   await Promise.all([
+    renderMessageNotification(event),
     acknowledgeMessageDeliveryWhileInFlight(event),
     queuePendingRealtimeSync(event.conversationId).catch(error => {
       console.warn(FIREBASE_MESSAGING_LOGS.PENDING_SYNC_STORAGE_FAILED, error);
