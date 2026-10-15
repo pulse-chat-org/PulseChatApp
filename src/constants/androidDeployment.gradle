@@ -1,0 +1,26 @@
+ext.mobileDeployment = [
+    signing: new groovy.json.JsonSlurper().parse(file('../../src/constants/androidSigning.json')),
+    dimension: 'environment',
+    namespace: 'com.pulsechatapp',
+    versionCode: 5,
+    versionName: '1.0.3',
+    backendUrlKey: 'BACKEND_URL',
+    debugCleartext: 'true',
+    firebaseFilename: 'google-services.json',
+    environments: [
+        local: [
+            envFile: '.env',
+            applicationId: 'com.pulsechatapp',
+            firebaseProjectId: 'pulse-chat-app-f530b',
+            appName: 'PulseChatApp',
+            cleartext: 'true',
+        ],
+        staging: [
+            envFile: '.env.staging',
+            applicationId: 'com.pulsechatapp.staging',
+            firebaseProjectId: 'pulse-chat-staging-d7602',
+            appName: 'PulseChat Staging',
+            cleartext: 'false',
+        ],
+    ],
+]

@@ -14,3 +14,7 @@ export const PROFILE_IMAGE_CONTENT_TYPES = [
 ] as const;
 
 export const PROFILE_IMAGE_DEFAULT_FILE_NAME = 'avatar.jpg';
+
+export const PROFILE_IMAGE_MIME_ALIASES: Record<string, string> = {
+  'image/jpg': 'image/jpeg',
+};

@@ -44,6 +44,10 @@ yarn-error.log
 # Local env
 .env
 
+# Environment-specific mobile configs, signing material and build artifacts
+/local/
+/staging/
+
 # fastlane
 #
 # It is recommended to not store the screenshots in the git repo. Instead, use fastlane to re-generate the
@@ -99,3 +103,4 @@ yarn-error.log
 # AI tool generated
 graphify-out/**
 **/*.md
+docs/**

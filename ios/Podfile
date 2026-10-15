@@ -10,6 +10,17 @@ end
 node_require('react-native/scripts/react_native_pods.rb')
 node_require('react-native-permissions/scripts/setup.rb')
 
+require 'json'
+
+IOS_DEPLOYMENT = JSON.parse(
+  File.read(File.join(__dir__, '../src/constants/iosDeployment.json'))
+)
+
+project IOS_DEPLOYMENT.fetch('projectName'),
+  IOS_DEPLOYMENT.fetch('configurations').transform_values {
+    |settings| settings.fetch('type').to_sym
+  }
+
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 setup_permissions([
@@ -37,6 +48,24 @@ target 'PulseChatApp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    config_target = installer.pods_project.targets.find do |target|
+      target.name == IOS_DEPLOYMENT.fetch('configPodTarget')
+    end
+
+    raise 'react-native-config target is missing' unless config_target
+
+    config_target.build_configurations.each do |configuration|
+      settings = IOS_DEPLOYMENT.fetch('configurations')
+                               .fetch(configuration.name)
+
+      env_path = File.expand_path(
+        "../#{settings.fetch('envFile')}", __dir__
+      )
+
+      raise 'Required mobile env file is missing' unless File.file?(env_path)
+
+      configuration.build_settings['ENVFILE'] = env_path
+    end
   end
 end
 

@@ -1,0 +1,14 @@
+{
+  "staging": {
+    "appIdentifier": "com.pulsechatapp.staging",
+    "workspace": "ios/PulseChatApp.xcworkspace",
+    "scheme": "PulseChatStaging",
+    "configuration": "Release-Staging",
+    "keyId": "4B2H5Q82UY",
+    "issuerId": "2f892771-45cf-40d4-8b85-7a47928816d0",
+    "keyPath": "staging/ios/AuthKey_4B2H5Q82UY.p8",
+    "outputDirectory": "staging/ios/artifacts",
+    "outputName": "PulseChatStaging.ipa",
+    "exportMethod": "app-store"
+  }
+}

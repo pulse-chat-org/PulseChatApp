@@ -10,9 +10,6 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
@@ -50,19 +47,18 @@ class ConversationNotificationModule(
     executor.execute {
       try {
         val avatar = loadAvatar(senderAvatarUrl)
-        val notificationAvatar = avatar?.let(::addBadgeBackground)
         val shortcutId = "$SHORTCUT_PREFIX$conversationId"
         publishConversationShortcut(
           shortcutId,
           conversationId,
           senderName,
-          notificationAvatar,
+          avatar,
         )
         val notification = createNotification(
           shortcutId,
           conversationId,
           senderName,
-          notificationAvatar,
+          avatar,
           messages,
         )
         notificationManager.notify(notificationId.hashCode(), notification)
@@ -222,7 +218,9 @@ class ConversationNotificationModule(
             sample *= 2
           }
           val options = BitmapFactory.Options().apply { inSampleSize = sample }
-          BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.also {
+          BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.let {
+            normalizeAvatar(it)
+          }?.also {
             avatarCache.put(avatarUrl, it)
           }
         }
@@ -230,19 +228,17 @@ class ConversationNotificationModule(
     }.getOrNull()
   }
 
-  private fun addBadgeBackground(avatar: Bitmap): Bitmap {
-    val badgedAvatar = avatar.copy(Bitmap.Config.ARGB_8888, true)
-    val canvas = Canvas(badgedAvatar)
-    val shortestSide = minOf(badgedAvatar.width, badgedAvatar.height).toFloat()
-    val badgeCenter = shortestSide * BADGE_CENTER_RATIO
-    val badgeRadius = shortestSide * BADGE_RADIUS_RATIO
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-      color = Color.WHITE
-      style = Paint.Style.FILL
-    }
-
-    canvas.drawCircle(badgeCenter, badgeCenter, badgeRadius, paint)
-    return badgedAvatar
+  private fun normalizeAvatar(avatar: Bitmap): Bitmap {
+    // System notification layouts require a square avatar, regardless of source aspect ratio.
+    val side = minOf(avatar.width, avatar.height)
+    val square = Bitmap.createBitmap(
+      avatar,
+      (avatar.width - side) / 2,
+      (avatar.height - side) / 2,
+      side,
+      side,
+    )
+    return Bitmap.createScaledBitmap(square, AVATAR_PIXEL_SIZE, AVATAR_PIXEL_SIZE, true)
   }
 
   private val notificationManager: NotificationManager
@@ -261,7 +257,5 @@ class ConversationNotificationModule(
     const val NETWORK_TIMEOUT_MS = 5_000
     const val AVATAR_CACHE_BYTES = 2 * 1024 * 1024
     const val AVATAR_PIXEL_SIZE = 320
-    const val BADGE_CENTER_RATIO = 0.82f
-    const val BADGE_RADIUS_RATIO = 0.2f
   }
 }

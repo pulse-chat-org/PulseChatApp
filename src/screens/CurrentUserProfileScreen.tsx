@@ -14,6 +14,7 @@ import { SCREENS } from '../constants/navigation';
 import {
   PROFILE_IMAGE_CONTENT_TYPES,
   PROFILE_IMAGE_DEFAULT_FILE_NAME,
+  PROFILE_IMAGE_MIME_ALIASES,
   PROFILE_IMAGE_PICKER_OPTIONS,
 } from '../constants/imagePicker';
 import { useLogoutMutation } from '../hooks/mutations/useAuthMutations';
@@ -58,11 +59,16 @@ export default function CurrentUserProfileScreen() {
       const asset = result.assets?.[0];
       if (result.didCancel || !asset) return;
 
+      const rawType = asset.type?.trim().toLowerCase();
+      const contentType = rawType
+        ? PROFILE_IMAGE_MIME_ALIASES[rawType] ?? rawType
+        : undefined;
+
       if (
         !asset.uri ||
-        !asset.type ||
+        !contentType ||
         !PROFILE_IMAGE_CONTENT_TYPES.includes(
-          asset.type as (typeof PROFILE_IMAGE_CONTENT_TYPES)[number],
+          contentType as (typeof PROFILE_IMAGE_CONTENT_TYPES)[number],
         )
       ) {
         Alert.alert(
@@ -75,7 +81,7 @@ export default function CurrentUserProfileScreen() {
       await updateProfileMutation.mutateAsync({
         avatar: {
           uri: asset.uri,
-          type: asset.type,
+          type: contentType,
           name: asset.fileName ?? PROFILE_IMAGE_DEFAULT_FILE_NAME,
         },
       });

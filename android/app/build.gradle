@@ -5,13 +5,39 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+apply from: file('../../src/constants/androidDeployment.gradle')
+def selectedEnvironment = mobileDeployment.environments.keySet().find { environmentName ->
+    gradle.startParameter.taskNames.any { taskName ->
+        taskName.tokenize(':').last().contains(environmentName.capitalize())
+    }
+} ?: 'local'
+def environmentConfig = mobileDeployment.environments[selectedEnvironment]
+def envOverride = System.getenv('ENVFILE') ?: System.getProperty('ENVFILE')
+if (envOverride && file("../../${envOverride}").canonicalFile != file("../../${environmentConfig.envFile}").canonicalFile) {
+    throw new GradleException('ENVFILE does not match the requested Android environment.')
+}
+if (!file("../../${environmentConfig.envFile}").isFile()) {
+    throw new GradleException("Missing mobile env file: ${environmentConfig.envFile}")
+}
+// Signing task names do not match dotenv.gradle's flavor-name detection.
+project.ext.defaultEnvFile = environmentConfig.envFile
 apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+def backendUrl = project.env[mobileDeployment.backendUrlKey]?.trim()
+if (!backendUrl) {
+    throw new GradleException('BACKEND_URL is required in the selected mobile env file.')
+}
+def backendUri = new URI(backendUrl)
+if (!backendUri.host || !(backendUri.scheme in ['http', 'https']) ||
+    (selectedEnvironment == 'staging' && backendUri.scheme != 'https')) {
+    throw new GradleException('BACKEND_URL must be a valid HTTP(S) URL; staging requires HTTPS.')
+}
 
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
  */
 react {
+    debuggableVariants = mobileDeployment.environments.keySet().collect { "${it}Debug" }
     /* Folders */
     //   The root of your project, i.e. where "package.json" lives. Default is '../..'
     // root = file("../../")
@@ -82,13 +108,15 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
+    // The React Native CLI parses this literal before Gradle evaluates constants.
     namespace "com.pulsechatapp"
     defaultConfig {
-        applicationId "com.pulsechatapp"
+        applicationId mobileDeployment.namespace
+        resValue 'string', 'build_config_package', mobileDeployment.namespace
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode mobileDeployment.versionCode
+        versionName mobileDeployment.versionName
     }
     signingConfigs {
         debug {
@@ -97,19 +125,99 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        mobileDeployment.environments.each { environmentName, config ->
+            create("${environmentName}Release") {
+                storeFile file("../../${environmentName}/android/${mobileDeployment.signing.keystoreFilename}")
+                storeType mobileDeployment.signing.storeType
+                keyAlias mobileDeployment.signing.keyAlias
+                storePassword System.getenv(mobileDeployment.signing.storePasswordEnvironmentVariable)
+                keyPassword System.getenv(mobileDeployment.signing.keyPasswordEnvironmentVariable)
+            }
+        }
+    }
+    flavorDimensions mobileDeployment.dimension
+    productFlavors {
+        mobileDeployment.environments.each { environmentName, config ->
+            create(environmentName) {
+                dimension mobileDeployment.dimension
+                applicationId config.applicationId
+                resValue 'string', 'app_name', config.appName
+                manifestPlaceholders = [usesCleartextTraffic: config.cleartext]
+                signingConfig signingConfigs.getByName("${environmentName}Release")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
-            manifestPlaceholders = [usesCleartextTraffic: "true"]
+            manifestPlaceholders = [usesCleartextTraffic: mobileDeployment.debugCleartext]
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
-            manifestPlaceholders = [usesCleartextTraffic: "false"]
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+}
+
+// react-native-config loads one env per Gradle invocation, not one per variant.
+def deploymentVariants = []
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def environmentName = variant.productFlavors.find { it.first == mobileDeployment.dimension }.second
+    deploymentVariants.add([name: variant.name, environment: environmentName, buildType: variant.buildType])
+    if (variant.buildType == 'release') {
+        tasks.register("${mobileDeployment.signing.tasks.check.prefix}${variant.name.capitalize()}${mobileDeployment.signing.tasks.check.suffix}") {
+            group = 'verification'
+            description = "Check the ${environmentName} release private key without building an APK."
+            doLast {
+                def signing = android.signingConfigs.getByName("${environmentName}Release")
+                try {
+                    def keystore = java.security.KeyStore.getInstance(signing.storeType)
+                    signing.storeFile.withInputStream { stream ->
+                        keystore.load(stream, signing.storePassword.toCharArray())
+                    }
+                    def key = keystore.getKey(signing.keyAlias, signing.keyPassword.toCharArray())
+                    if (!(key instanceof java.security.PrivateKey)) {
+                        throw new GradleException('Signing alias must contain a private key.')
+                    }
+                    keystore.getCertificate(signing.keyAlias).checkValidity()
+                } catch (Exception ignored) {
+                    throw new GradleException("Cannot unlock a valid signing key for ${environmentName}. Check password, alias and certificate validity.")
+                }
+                logger.lifecycle("Release signing check passed: ${environmentName}")
+            }
+        }
+    }
+    tasks.named("process${variant.name.capitalize()}GoogleServices").configure {
+        def configFile = file("../../${environmentName}/android/${mobileDeployment.firebaseFilename}")
+        googleServicesJsonFiles.set([configFile])
+        doFirst {
+            def config = new groovy.json.JsonSlurper().parse(configFile)
+            if (config.project_info?.project_id != mobileDeployment.environments[environmentName].firebaseProjectId) {
+                throw new GradleException('Firebase project does not match the Android environment.')
+            }
+        }
+    }
+}
+gradle.taskGraph.whenReady { graph ->
+    deploymentVariants.each { variant ->
+        def variantToken = variant.name.capitalize()
+        def isRequested = graph.allTasks.any {
+            it.project == project && it.name.contains(variantToken)
+        }
+        if (variant.environment != selectedEnvironment && isRequested) {
+            throw new GradleException('Build one environment per invocation using full Local/Staging task names.')
+        }
+        if (variant.buildType == 'release' && isRequested) {
+            def signing = android.signingConfigs.getByName("${variant.environment}Release")
+            if (!signing.storeFile.isFile()) {
+                throw new GradleException("Missing release keystore for ${variant.environment}.")
+            }
+            if (!signing.storePassword || !signing.keyPassword) {
+                throw new GradleException('Release signing passwords are required. Use the interactive Android release script.')
+            }
+            if (gradle.startParameter.configurationCacheRequested) {
+                throw new GradleException('Disable configuration cache when using release signing credentials.')
+            }
         }
     }
 }

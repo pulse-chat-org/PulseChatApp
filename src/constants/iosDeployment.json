@@ -1,0 +1,22 @@
+{
+  "projectName": "PulseChatApp",
+  "configPodTarget": "react-native-config",
+  "configurations": {
+    "Debug": {
+      "type": "debug",
+      "envFile": ".env"
+    },
+    "Release": {
+      "type": "release",
+      "envFile": ".env"
+    },
+    "Debug-Staging": {
+      "type": "debug",
+      "envFile": ".env.staging"
+    },
+    "Release-Staging": {
+      "type": "release",
+      "envFile": ".env.staging"
+    }
+  }
+}

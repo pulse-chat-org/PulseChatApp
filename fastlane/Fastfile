@@ -1,0 +1,71 @@
+require "json"
+
+PROJECT_ROOT = File.expand_path("..", __dir__)
+ANDROID_PUBLISHING = JSON.parse(
+  File.read(
+    File.join(PROJECT_ROOT, "src/constants/androidPublishing.json")
+  )
+)
+
+platform :android do
+  lane :staging_upload do
+    config = ANDROID_PUBLISHING.fetch("staging")
+
+    upload_to_play_store(
+      package_name: config.fetch("packageName"),
+      track: config.fetch("track"),
+      release_status: config.fetch("releaseStatus"),
+      json_key: File.join(
+        PROJECT_ROOT, config.fetch("credentialsPath")
+      ),
+      aab: File.join(PROJECT_ROOT, config.fetch("aabPath")),
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true
+    )
+  end
+end
+
+IOS_PUBLISHING = JSON.parse(
+  File.read(
+    File.join(PROJECT_ROOT, "src/constants/iosPublishing.json")
+  )
+)
+
+platform :ios do
+  lane :staging_upload do
+    config = IOS_PUBLISHING.fetch("staging")
+
+    api_key = app_store_connect_api_key(
+      key_id: config.fetch("keyId"),
+      issuer_id: config.fetch("issuerId"),
+      key_filepath: File.join(
+        PROJECT_ROOT, config.fetch("keyPath")
+      ),
+      in_house: false
+    )
+
+    ipa_path = build_app(
+      workspace: File.join(
+        PROJECT_ROOT, config.fetch("workspace")
+      ),
+      scheme: config.fetch("scheme"),
+      configuration: config.fetch("configuration"),
+      export_method: config.fetch("exportMethod"),
+      output_directory: File.join(
+        PROJECT_ROOT, config.fetch("outputDirectory")
+      ),
+      output_name: config.fetch("outputName")
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: config.fetch("appIdentifier"),
+      ipa: ipa_path,
+      skip_submission: true,
+      skip_waiting_for_build_processing: true
+    )
+  end
+end

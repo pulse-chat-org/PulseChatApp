@@ -1,0 +1,9 @@
+{
+  "staging": {
+    "packageName": "com.pulsechatapp.staging",
+    "track": "internal",
+    "releaseStatus": "completed",
+    "credentialsPath": "staging/android/play-publisher.json",
+    "aabPath": "android/app/build/outputs/bundle/stagingRelease/app-staging-release.aab"
+  }
+}

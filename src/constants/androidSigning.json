@@ -1,0 +1,13 @@
+{
+  "keystoreFilename": "pulse-chat-signing.p12",
+  "keyAlias": "pulse-chat-signing",
+  "storeType": "PKCS12",
+  "storePasswordEnvironmentVariable": "PULSECHAT_SIGNING_STORE_PASSWORD",
+  "keyPasswordEnvironmentVariable": "PULSECHAT_SIGNING_KEY_PASSWORD",
+  "environments": ["local", "staging"],
+  "tasks": {
+    "check": { "prefix": "check", "suffix": "Signing" },
+    "apk": { "prefix": "assemble", "suffix": "" },
+    "aab": { "prefix": "bundle", "suffix": "" }
+  }
+}

@@ -30,7 +30,6 @@ type ChatMessageListProps = {
   targetFullName: string;
   targetAvatarUrl?: string | null;
   targetUserId?: string;
-  targetOnline: boolean;
   onLoadNewer?: () => void;
   hasNewer?: boolean;
   loadingNewer?: boolean;
@@ -53,7 +52,6 @@ export default function ChatMessageList({
   targetFullName,
   targetAvatarUrl,
   targetUserId,
-  targetOnline,
   onLoadNewer,
   hasNewer,
   loadingNewer,
@@ -172,7 +170,6 @@ export default function ChatMessageList({
           targetFullName={targetFullName}
           targetAvatarUrl={targetAvatarUrl}
           targetUserId={targetUserId}
-          targetOnline={targetOnline}
         />
       );
     },
@@ -182,7 +179,6 @@ export default function ChatMessageList({
       targetFullName,
       targetAvatarUrl,
       targetUserId,
-      targetOnline,
     ],
   );
 

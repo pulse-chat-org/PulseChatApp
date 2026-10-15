@@ -333,7 +333,6 @@ export default function ChatScreen({ route }: ChatScreenProps) {
           targetFullName={displayName}
           targetAvatarUrl={targetAvatarUrl}
           targetUserId={targetUserId ?? undefined}
-          targetOnline={targetOnline}
           loading={
             isConversationDetailsLoading ||
             (Boolean(conversationId) && messagesQuery.isPending)

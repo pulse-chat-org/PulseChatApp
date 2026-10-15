@@ -19,7 +19,6 @@ type ChatMessageItemProps = {
   targetFullName: string;
   targetAvatarUrl?: string | null;
   targetUserId?: string;
-  targetOnline: boolean;
 };
 
 function ChatMessageItem({
@@ -29,7 +28,6 @@ function ChatMessageItem({
   targetFullName,
   targetAvatarUrl,
   targetUserId,
-  targetOnline,
 }: ChatMessageItemProps) {
   const { selectReplyMessage, selectEditMessage, deleteMessage } =
     useChatReply();
@@ -131,7 +129,6 @@ function ChatMessageItem({
             url={targetAvatarUrl}
             fullName={targetFullName}
             size={AVATAR_SIZES.READ_RECEIPT}
-            online={targetOnline}
           />
         </View>
       )}
