@@ -41,7 +41,7 @@ Pulse Chat is a realtime one-to-one chat app for iOS and Android. It talks to th
 
 ## Related Repositories
 
-All three repositories are private and belong to the `pulse-chat-org` organization.
+All three repositories belong to the `pulse-chat-org` GitHub organization.
 
 | Repository | Role |
 |---|---|
