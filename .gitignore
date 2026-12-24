@@ -94,6 +94,10 @@ yarn-error.log
 # Signing credentials
 *.jks
 *.keystore
+*.p12
+*.pem
+**/play-publisher*.json
+**/*accessKeys*.csv
 !android/app/debug.keystore
 
 # Firebase client configuration
