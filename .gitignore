@@ -86,6 +86,7 @@ yarn-error.log
 .env.*
 **/.env
 **/.env.*
+!/.env.example
 
 # Firebase Admin / APNs
 **/service-account*.json

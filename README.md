@@ -188,7 +188,14 @@ Local and staging use different Android app IDs and iOS bundle IDs, so both can 
 
 #### Environment variables
 
-The app reads exactly one variable, `BACKEND_URL`, through `react-native-config`. Put it in both env files:
+The app reads exactly one variable, `BACKEND_URL`, through `react-native-config`. Create both env files from the tracked template (Mac, repo root):
+
+```sh
+cp .env.example .env            # local
+cp .env.example .env.staging    # staging (also required by pod install)
+```
+
+Then set the value in each file:
 
 ```dotenv
 BACKEND_URL=<backend base URL without trailing slash>
