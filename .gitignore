@@ -109,3 +109,13 @@ yarn-error.log
 graphify-out/**
 **/*.md
 docs/**
+
+# Build logs and outputs
+*.log
+logs/
+*.xcresult
+*.xcarchive
+*.dSYM/
+*.dSYM.zip
+*.apk
+*.aab
